@@ -11,7 +11,7 @@
       nothing: "Ничего не найдено", cartEmpty: "Корзина пуста",
       total: "Итого", yourName: "Ваше имя", namePh: "Айгерим",
       send: "Отправить заказ в WhatsApp",
-      add: "В корзину", inCart: "В корзине", ask: "Цену уточняйте", askShort: "цену уточнить",
+      add: "В корзину", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
       close: "Закрыть", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBLIE.", nameLbl: "Имя"
     },
@@ -23,7 +23,7 @@
       nothing: "Ештеңе табылмады", cartEmpty: "Себет бос",
       total: "Барлығы", yourName: "Атыңыз", namePh: "Айгерім",
       send: "WhatsApp-қа тапсырыс жіберу",
-      add: "Себетке салу", inCart: "Себетте", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
+      add: "Себетке салу", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
       close: "Жабу", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBLIE сайтынан тапсырыс.", nameLbl: "Аты"
     }
@@ -120,7 +120,7 @@
     emptyEl.hidden = list.length > 0;
     grid.innerHTML = list.map(cardHtml).join("");
   }
-  function addLabel(qty) { return qty ? T("inCart") + " (" + qty + ")" : T("add"); }
+  function addLabel(qty) { return qty ? T("goCart") : T("add"); }
   function cardHtml(p) {
     var imgs = imagesOf(p);
     var qty = state.cart[p.id] || 0;
@@ -143,7 +143,11 @@
 
   grid.addEventListener("click", function (e) {
     var add = e.target.closest("[data-add]");
-    if (add) { changeQty(add.dataset.add, 1); return; }
+    if (add) {
+      // тауар себетте болса — себетке өтеміз, болмаса — салады
+      if (state.cart[add.dataset.add]) $("cartOpen").onclick(); else changeQty(add.dataset.add, 1);
+      return;
+    }
     var img = e.target.closest(".slides img");
     if (img) {
       var p = byId(img.closest(".card").dataset.id);
