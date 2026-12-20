@@ -34,6 +34,11 @@ const PRODUCTS = [
     specs: ["Батарея 91%", "Жөнделмеген"],
     note: "Сыйлыққа: шыны, қап, iCloud",
     price: 179000,
-    images: [],
+    images: [
+      "images/13-1.jpg",
+      "images/13-2.jpg",
+      "images/13-3.jpg",
+      "images/13-4.jpg",
+    ],
   },
 ];
