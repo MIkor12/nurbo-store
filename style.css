@@ -10,7 +10,8 @@
   --wa: #22c55e;
   --radius: 18px;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, .chip, .badge, .logo, .brand-name { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html { scroll-behavior: smooth; }
 html { -webkit-text-size-adjust: 100%; }
 body {
