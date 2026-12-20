@@ -164,8 +164,22 @@
     var b = e.target.closest("[data-q]");
     if (b) changeQty(b.dataset.id, +b.dataset.q);
   });
-  $("cartOpen").onclick = function () { sheet.hidden = false; document.body.classList.add("lock"); };
-  $("cartClose").onclick = function () { sheet.hidden = true; document.body.classList.remove("lock"); };
+  // iPhone: пернетақта ашылғанда себет парағы көрінетін аймаққа сыятындай болсын
+  var vv = window.visualViewport;
+  function fitSheet() {
+    if (!vv || sheet.hidden) return;
+    sheet.style.height = vv.height + "px";
+    sheet.style.top = vv.offsetTop + "px";
+    sheet.style.bottom = "auto";
+  }
+  if (vv) { vv.addEventListener("resize", fitSheet); vv.addEventListener("scroll", fitSheet); }
+  $("cartOpen").onclick = function () {
+    sheet.hidden = false; document.body.classList.add("lock"); fitSheet();
+  };
+  $("cartClose").onclick = function () {
+    sheet.hidden = true; document.body.classList.remove("lock");
+    sheet.style.height = sheet.style.top = sheet.style.bottom = "";
+  };
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!lb.hidden) closeLb(); else if (!sheet.hidden) $("cartClose").onclick();
