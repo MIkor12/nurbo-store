@@ -19,7 +19,12 @@ const PRODUCTS = [
     specs: ["Батарея 75%", "Жөнделмеген", "Қорабымен"],
     note: "Сыйлыққа: шыны, қап, iCloud",
     price: null,
-    images: [],
+    images: [
+      "images/13pro-1.jpg",
+      "images/13pro-2.jpg",
+      "images/13pro-3.jpg",
+      "images/13pro-4.jpg",
+    ],
   },
   {
     id: "iphone-13-256",
