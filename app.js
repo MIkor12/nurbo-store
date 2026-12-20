@@ -31,7 +31,9 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   function imagesOf(p) {
-    if (p.images && p.images.length) return p.images;
+    if (p.images && p.images.length) {
+      return p.images.map(function (src) { return src + "?v=" + (window.SITE_V || "1"); });
+    }
     return [0, 1, 2, 3].map(function (i) { return placeholder(p.name, i); });
   }
 
