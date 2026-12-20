@@ -17,7 +17,7 @@ const PRODUCTS = [
     name: "iPhone 13 Pro",
     subtitle: "128 ГБ, алтын түсті",
     specs: ["Батарея 75%", "Жөнделмеген", "Қорабымен"],
-    note: "Сыйлыққа: шыны, қап, iCloud",
+    note: "Сыйлыққа: стекло, чехол, Айклауд",
     price: null,
     images: [
       "images/13pro-1.jpg",
@@ -32,7 +32,7 @@ const PRODUCTS = [
     name: "iPhone 13",
     subtitle: "256 ГБ, жасыл",
     specs: ["Батарея 91%", "Жөнделмеген"],
-    note: "Сыйлыққа: шыны, қап, iCloud",
+    note: "Сыйлыққа: стекло, чехол, Айклауд",
     price: 179000,
     images: [
       "images/13-1.jpg",
