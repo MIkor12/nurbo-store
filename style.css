@@ -57,6 +57,14 @@ body.lock { overflow: hidden; }
 
 /* Контент */
 .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.lang-row { display: flex; justify-content: center; margin-bottom: 12px; }
+.lang {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: var(--soft); border: 1px solid var(--line);
+  font-weight: 700; font-size: 14px; color: var(--muted);
+}
+.lang span { padding: 7px 18px; border-radius: 999px; transition: .2s; }
+.lang span.on { background: var(--brand); color: #fff; }
 .search {
   width: 100%; padding: 14px 18px;
   border: 1px solid var(--line); border-radius: 999px;
