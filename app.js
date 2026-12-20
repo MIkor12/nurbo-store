@@ -1,0 +1,192 @@
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $("grid"), chipsEl = $("chips"), searchEl = $("search"), emptyEl = $("empty");
+  var state = { category: "Барлығы", query: "", cart: load() };
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem("nurbo_cart")) || {}; } catch (e) { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem("nurbo_cart", JSON.stringify(state.cart)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n) { return n.toLocaleString("ru-RU").replace(/\u00a0/g, " ") + " ₸"; }
+  function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
+
+  // Уақытша сурет (images бос болса)
+  function placeholder(name, i) {
+    var hue = (name.length * 37 + i * 40) % 360;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="hsl(' + hue + ',60%,86%)"/><stop offset="1" stop-color="hsl(' + (hue + 40) + ',55%,70%)"/>' +
+      '</linearGradient></defs><rect width="600" height="750" fill="url(#g)"/>' +
+      '<rect x="205" y="170" width="190" height="410" rx="34" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.18)" stroke-width="6"/>' +
+      '<text x="300" y="640" font-family="Arial" font-size="34" font-weight="700" text-anchor="middle" fill="rgba(0,0,0,.45)">' + esc(name) + '</text></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function imagesOf(p) {
+    if (p.images && p.images.length) return p.images;
+    return [0, 1, 2, 3].map(function (i) { return placeholder(p.name, i); });
+  }
+
+  // ---------- Санаттар ----------
+  function renderChips() {
+    var cats = ["Барлығы"];
+    PRODUCTS.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+    chipsEl.innerHTML = cats.map(function (c) {
+      return '<button type="button" class="chip' + (c === state.category ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+    }).join("");
+  }
+  chipsEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".chip");
+    if (!b) return;
+    state.category = b.dataset.cat;
+    renderChips(); renderGrid();
+  });
+  searchEl.addEventListener("input", function () {
+    state.query = searchEl.value.trim().toLowerCase();
+    renderGrid();
+  });
+
+  // ---------- Карточкалар ----------
+  function renderGrid() {
+    var list = PRODUCTS.filter(function (p) {
+      var okCat = state.category === "Барлығы" || p.category === state.category;
+      var hay = (p.name + " " + p.subtitle + " " + p.category).toLowerCase();
+      return okCat && (!state.query || hay.indexOf(state.query) >= 0);
+    });
+    emptyEl.hidden = list.length > 0;
+    grid.innerHTML = list.map(cardHtml).join("");
+  }
+  function cardHtml(p) {
+    var imgs = imagesOf(p);
+    var qty = state.cart[p.id] || 0;
+    return '<article class="card" data-id="' + esc(p.id) + '">' +
+      '<div class="gallery"><div class="slides">' +
+      imgs.map(function (src, i) {
+        return '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy" data-i="' + i + '">';
+      }).join("") +
+      '</div><div class="dots">' +
+      imgs.map(function (_, i) { return "<i" + (i === 0 ? ' class="on"' : "") + "></i>"; }).join("") +
+      "</div></div>" +
+      "<h3>" + esc(p.name) + "</h3>" +
+      '<p class="sub">' + esc(p.subtitle) + "</p>" +
+      '<ul class="specs">' + (p.specs || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
+      (p.note ? '<p class="note">' + esc(p.note) + "</p>" : "") +
+      '<div class="price' + (p.price ? "" : " ask") + '">' + (p.price ? money(p.price) : "Бағасын сұраңыз") + "</div>" +
+      '<button type="button" class="add' + (qty ? " in" : "") + '" data-add="' + esc(p.id) + '">' +
+      (qty ? "Себетте (" + qty + ")" : "Себетке салу") + "</button></article>";
+  }
+
+  grid.addEventListener("click", function (e) {
+    var add = e.target.closest("[data-add]");
+    if (add) { changeQty(add.dataset.add, 1); return; }
+    var img = e.target.closest(".slides img");
+    if (img) {
+      var p = byId(img.closest(".card").dataset.id);
+      openLightbox(imagesOf(p), +img.dataset.i);
+    }
+  });
+  // Нүктелерді жаңарту (свайп кезінде)
+  grid.addEventListener("scroll", function (e) {
+    var s = e.target;
+    if (!s.classList || !s.classList.contains("slides")) return;
+    var i = Math.round(s.scrollLeft / s.clientWidth);
+    var dots = s.parentNode.querySelectorAll(".dots i");
+    for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? "on" : "";
+  }, true);
+
+  // ---------- Галерея ----------
+  var lb = $("lightbox"), lbImg = $("lbImg"), lbCounter = $("lbCounter");
+  var lbList = [], lbIdx = 0;
+  function openLightbox(list, i) {
+    lbList = list; lbIdx = i; lb.hidden = false; document.body.classList.add("lock"); showLb();
+  }
+  function showLb() {
+    lbImg.src = lbList[lbIdx];
+    lbCounter.textContent = (lbIdx + 1) + " / " + lbList.length;
+  }
+  function stepLb(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
+  function closeLb() { lb.hidden = true; if ($("sheet").hidden) document.body.classList.remove("lock"); }
+  $("lbPrev").onclick = function () { stepLb(-1); };
+  $("lbNext").onclick = function () { stepLb(1); };
+  $("lbClose").onclick = closeLb;
+  var tx = null;
+  lb.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 50) stepLb(dx < 0 ? 1 : -1);
+  });
+
+  // ---------- Себет ----------
+  var sheet = $("sheet");
+  function changeQty(id, d) {
+    var q = (state.cart[id] || 0) + d;
+    if (q <= 0) delete state.cart[id]; else state.cart[id] = q;
+    save(); updateUi();
+  }
+  function cartEntries() {
+    return Object.keys(state.cart).map(function (id) { return { p: byId(id), q: state.cart[id] }; })
+      .filter(function (x) { return x.p; });
+  }
+  function updateUi() {
+    var entries = cartEntries();
+    var count = entries.reduce(function (s, x) { return s + x.q; }, 0);
+    $("cartCount").textContent = count;
+    // карточкалардағы батырмалар
+    var btns = grid.querySelectorAll("[data-add]");
+    for (var i = 0; i < btns.length; i++) {
+      var q = state.cart[btns[i].dataset.add] || 0;
+      btns[i].textContent = q ? "Себетте (" + q + ")" : "Себетке салу";
+      btns[i].classList.toggle("in", !!q);
+    }
+    // себет парағы
+    var total = entries.reduce(function (s, x) { return s + (x.p.price || 0) * x.q; }, 0);
+    $("cartTotal").textContent = money(total);
+    $("waSend").disabled = !entries.length;
+    $("cartItems").innerHTML = entries.length ? entries.map(function (x) {
+      return '<div class="line"><div class="line-top"><span>' + esc(x.p.name) + " " + esc(x.p.subtitle.split(",")[0]) + "</span><span>" +
+        (x.p.price ? money(x.p.price) : "Бағасын сұраңыз") + '</span></div>' +
+        '<div class="qty"><button type="button" data-q="-1" data-id="' + esc(x.p.id) + '">−</button><span>' + x.q +
+        '</span><button type="button" data-q="1" data-id="' + esc(x.p.id) + '">+</button></div></div>';
+    }).join("") : '<p class="cart-empty">Себет бос</p>';
+  }
+  $("cartItems").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-q]");
+    if (b) changeQty(b.dataset.id, +b.dataset.q);
+  });
+  $("cartOpen").onclick = function () { sheet.hidden = false; document.body.classList.add("lock"); };
+  $("cartClose").onclick = function () { sheet.hidden = true; document.body.classList.remove("lock"); };
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!lb.hidden) closeLb(); else if (!sheet.hidden) $("cartClose").onclick();
+  });
+
+  // ---------- WhatsApp ----------
+  var nameEl = $("custName");
+  nameEl.value = localStorage.getItem("nurbo_name") || "";
+  $("waSend").onclick = function () {
+    var name = nameEl.value.trim();
+    if (!name) { nameEl.parentNode.classList.add("err"); nameEl.focus(); return; }
+    nameEl.parentNode.classList.remove("err");
+    try { localStorage.setItem("nurbo_name", name); } catch (e) {}
+    var entries = cartEntries(), total = 0;
+    var lines = entries.map(function (x, i) {
+      total += (x.p.price || 0) * x.q;
+      return (i + 1) + ". " + x.p.name + " (" + x.p.subtitle + ") × " + x.q + " — " + (x.p.price ? money(x.p.price * x.q) : "баға сұралады");
+    });
+    var msg = "Сәлеметсіз бе! NURBO STORE сайтынан тапсырыс.\nАты: " + name + "\n\n" + lines.join("\n") +
+      "\n\nБарлығы: " + money(total);
+    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  };
+  nameEl.addEventListener("input", function () { nameEl.parentNode.classList.remove("err"); });
+
+  renderChips(); renderGrid(); updateUi();
+})();

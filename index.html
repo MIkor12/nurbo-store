@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NURBO STORE — телефондар</title>
+  <meta name="description" content="NURBO STORE: iPhone және Samsung телефондары. Тапсырысты WhatsApp арқылы беріңіз.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">NB</span>
+      <span class="brand-name">NURBO STORE</span>
+    </div>
+    <button class="cart-btn" id="cartOpen" type="button" aria-label="Себетті ашу">
+      Себет <span class="badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <input class="search" id="search" type="search" placeholder="iPhone 15, AirPods..." aria-label="Іздеу" autocomplete="off">
+    <nav class="chips" id="chips" aria-label="Санаттар"></nav>
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>Ештеңе табылмады</p>
+  </main>
+
+  <!-- Галерея -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-top">
+      <span id="lbCounter">1 / 1</span>
+      <button class="icon-btn" id="lbClose" type="button" aria-label="Жабу">×</button>
+    </div>
+    <div class="lb-stage"><img id="lbImg" alt=""></div>
+    <div class="lb-nav">
+      <button class="icon-btn" id="lbPrev" type="button" aria-label="Алдыңғы">‹</button>
+      <button class="icon-btn" id="lbNext" type="button" aria-label="Келесі">›</button>
+    </div>
+  </div>
+
+  <!-- Себет -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-head">
+      <h2>Себет</h2>
+      <button class="icon-btn light" id="cartClose" type="button" aria-label="Жабу">×</button>
+    </div>
+    <div class="sheet-items" id="cartItems"></div>
+    <div class="sheet-foot">
+      <div class="total"><span>Барлығы</span><strong id="cartTotal">0 ₸</strong></div>
+      <label class="field">
+        <span>Атыңыз</span>
+        <input id="custName" type="text" placeholder="Айгерім" autocomplete="name">
+      </label>
+      <button class="wa-btn" id="waSend" type="button">WhatsApp-қа тапсырыс жіберу</button>
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
