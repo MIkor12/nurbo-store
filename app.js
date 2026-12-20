@@ -198,7 +198,7 @@
       total += (x.p.price || 0) * x.q;
       return (i + 1) + ". " + x.p.name + " (" + x.p.subtitle + ") × " + x.q + " — " + (x.p.price ? money(x.p.price * x.q) : "баға сұралады");
     });
-    var msg = "Сәлеметсіз бе! NURBO STORE сайтынан тапсырыс.\nАты: " + name + "\n\n" + lines.join("\n") +
+    var msg = "Сәлеметсіз бе! NURBOMOBLIE сайтынан тапсырыс.\nАты: " + name + "\n\n" + lines.join("\n") +
       "\n\nБарлығы: " + money(total);
     window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };

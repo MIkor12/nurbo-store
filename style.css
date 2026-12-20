@@ -76,11 +76,11 @@ body.lock { overflow: hidden; }
 .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
 .grid {
-  display: grid; gap: 12px; margin-top: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid; gap: 16px; margin-top: 12px;
+  grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 700px)  { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-@media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 700px)  { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }
 
 /* Карточка */
@@ -104,13 +104,13 @@ body.lock { overflow: hidden; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: #d1d5e8; transition: .2s; }
 .dots i.on { width: 18px; border-radius: 4px; background: var(--brand); }
 
-.card h3 { margin: 8px 0 2px; font-size: 17px; font-weight: 700; }
-.sub { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+.card h3 { margin: 10px 0 2px; font-size: 20px; font-weight: 700; }
+.sub { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
 .specs { list-style: none; padding: 0; margin: 0 0 6px; }
-.specs li { color: #4b5563; font-size: 13.5px; padding: 5px 8px; }
-.note { color: var(--green); font-weight: 700; font-size: 14px; margin: 2px 0 8px; }
-.price { margin-top: auto; font-size: 20px; font-weight: 800; padding-bottom: 8px; }
-.price.ask { font-size: 16px; font-weight: 600; color: #4b5563; }
+.specs li { color: #4b5563; font-size: 14.5px; padding: 5px 8px; }
+.note { color: var(--green); font-weight: 700; font-size: 15px; margin: 2px 0 8px; }
+.price { margin-top: auto; font-size: 24px; font-weight: 800; padding-bottom: 8px; }
+.price.ask { font-size: 17px; font-weight: 600; color: #4b5563; }
 .add {
   width: 100%; padding: 13px; border: 0; border-radius: 14px;
   background: var(--brand); color: #fff; font-weight: 700; font-size: 16px;
