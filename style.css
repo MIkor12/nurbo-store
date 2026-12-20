@@ -191,3 +191,5 @@ body.lock { overflow: hidden; }
 @media (min-width: 700px) {
   .sheet { inset: 0 0 0 auto; width: 440px; box-shadow: -20px 0 60px rgba(0,0,0,.2); }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
