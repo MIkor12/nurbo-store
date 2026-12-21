@@ -92,6 +92,21 @@ body.lock { overflow: hidden; }
 
 /* Контент */
 .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+/* Сенім блогы */
+.hero {
+  border-radius: 20px; padding: 18px; color: #fff; margin-bottom: 14px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6d5ef0 55%, #8b7cf6 100%);
+}
+.hero-ic { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; margin-bottom: 12px; }
+.hero-ic svg { width: 26px; height: 26px; }
+.hero h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.2; }
+.hero p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.45; opacity: .93; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.18); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.pill svg { width: 16px; height: 16px; flex: none; }
+.warranty { border-radius: 14px; background: var(--soft); border: 1px solid var(--line); padding: 10px 12px; margin: 4px 0 12px; display: grid; gap: 8px; }
+.warranty .row { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+.warranty .row svg { width: 18px; height: 18px; flex: none; color: var(--brand); }
 .search {
   width: 100%; padding: 14px 18px;
   border: 1px solid var(--line); border-radius: 999px;
