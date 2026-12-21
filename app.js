@@ -13,7 +13,7 @@
       total: "Итого",
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", sold: "Продан", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
-      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
+      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
@@ -26,7 +26,7 @@
       total: "Барлығы",
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", sold: "Сатылды", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
-      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
+      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
   };
@@ -153,6 +153,7 @@
   var W_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>';
   var W_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>';
   var W_SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+  var W_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>';
   function addLabel(qty) { return qty ? T("goCart") : T("add"); }
   function cardHtml(p) {
     var imgs = imagesOf(p);
@@ -172,7 +173,8 @@
             '<div class="warranty">' +
       '<div class="row">' + W_CHECK + '<span data-i18n="pVer">' + esc(T("pVer")) + "</span></div>" +
       '<div class="row">' + W_SHIELD + '<span data-i18n="pWar">' + esc(T("pWar")) + "</span></div>" +
-      '<div class="row">' + W_SPARK + '<span data-i18n="pClean">' + esc(T("pClean")) + "</span></div></div>" +
+      '<div class="row">' + W_SPARK + '<span data-i18n="pClean">' + esc(T("pClean")) + "</span></div>" +
+      '<div class="row">' + W_SWAP + '<span data-i18n="pTrade">' + esc(T("pTrade")) + "</span></div></div>" +
 '<div class="price' + (p.price ? "" : " ask") + '">' + (p.price ? money(p.price) : esc(T("ask"))) + "</div>" +
       '<button type="button" class="add' + (qty ? " in" : "") + '" data-add="' + esc(p.id) + '"' + (p.sold ? " disabled" : "") + ">" +
       esc(p.sold ? T("sold") : addLabel(qty)) + "</button></article>";

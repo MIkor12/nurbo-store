@@ -251,3 +251,5 @@ body.lock { overflow: hidden; }
 .card.is-sold .gallery { opacity: .55; }
 .card.is-sold .add:disabled { background: #9ca3af; color: #fff; cursor: default; }
 .add:disabled { background: #9ca3af; cursor: default; }
+
+.trade-note { margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; background: var(--soft); border: 1px dashed var(--brand); font-size: 13px; color: var(--ink); }
