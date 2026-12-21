@@ -158,7 +158,7 @@ function build_product($in, $old, $COLORS) {
     $mem = isset($in['mem']) && $in['mem'] !== '' && $in['mem'] !== null ? (int)$in['mem'] : null;
     if ($mem !== null && ($mem < 1 || $mem > 4096)) { fail('Некорректный объём памяти'); }
     $battery = isset($in['battery']) && $in['battery'] !== '' && $in['battery'] !== null ? (int)$in['battery'] : null;
-    if ($battery !== null && ($battery < 1 || $battery > 100)) { fail('Батарея должна быть от 1 до 100%'); }
+    if ($battery !== null && ($battery < 1 || $battery > 100)) { fail('Ёмкость должна быть от 1 до 100%'); }
     $price = isset($in['price']) && $in['price'] !== '' && $in['price'] !== null ? (int)$in['price'] : null;
     if ($price !== null && ($price < 0 || $price > 100000000)) { fail('Некорректная цена'); }
 
@@ -194,7 +194,7 @@ function build_product($in, $old, $COLORS) {
         if ($box) { $specRu[] = 'В упаковке'; $specKz[] = 'Қорапта'; }
         $mem = null; $battery = null; $repaired = false; $gifts = false;
     } elseif (true) {
-    if ($battery !== null) { $specRu[] = 'Батарея ' . $battery . '%'; $specKz[] = 'Батарея ' . $battery . '%'; }
+    if ($battery !== null) { $specRu[] = 'Ёмкость ' . $battery . '%'; $specKz[] = 'Сыйымдылық ' . $battery . '%'; }
     $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
     $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
     if ($box) { $specRu[] = 'С коробкой'; $specKz[] = 'Қорабымен'; }
@@ -646,7 +646,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<div class="two" id="colorOther" style="display:' + (p.colorKey === "other" ? "grid" : "none") + '">' +
       '<label class="f"><span>Цвет (по-русски)</span><input type="text" id="cru" value="' + esc(p.colorRu) + '"></label>' +
       '<label class="f"><span>Цвет (по-казахски)</span><input type="text" id="ckz" value="' + esc(p.colorKz) + '"></label></div>' +
-      '<div class="two"><label class="f po"><span>Батарея, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
+      '<div class="two"><label class="f po"><span>Ёмкость, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
       '<label class="f"><span>Цена, ₸</span><input type="number" inputmode="numeric" id="price" placeholder="179000" value="' + esc(p.price) + '"></label></div>' +
       '<label class="chk po"><input type="checkbox" id="rep"' + (p.repaired ? " checked" : "") + '> Ремонтировался</label>' +
       '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> ' + (p.kind === "accessory" ? "В упаковке" : "С коробкой") + '</label>' +
