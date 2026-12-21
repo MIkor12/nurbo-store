@@ -275,3 +275,10 @@ body.lock { overflow: hidden; }
 .card.flash { animation: cardflash 2.2s ease; }
 @keyframes cardflash { 0%, 60% { box-shadow: 0 0 0 3px var(--brand); } 100% { box-shadow: none; } }
 .card { scroll-margin-top: 76px; }
+
+/* Бөлісу батырмасы атауының оң жағында */
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.head .ht { min-width: 0; }
+.head .share { position: static; flex: none; width: 46px; height: 46px; margin-top: 2px; background: var(--soft); color: var(--ink); border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
+:root[data-theme="dark"] .head .share { background: var(--soft); color: var(--ink); }
+.head .share svg { width: 22px; height: 22px; }

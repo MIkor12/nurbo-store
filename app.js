@@ -172,15 +172,16 @@
     var imgs = imagesOf(p);
     var qty = state.cart[p.id] || 0;
     return '<article class="card" data-id="' + esc(p.id) + '">' +
-      '<div class="gallery"><button type="button" class="share" data-share="' + esc(p.id) + '" aria-label="' + esc(T("shareAria")) + '">' + W_SHARE + '</button><div class="slides">' +
+      '<div class="gallery"><div class="slides">' +
       imgs.map(function (src, i) {
         return '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy" data-i="' + i + '">';
       }).join("") +
       '</div><div class="dots">' +
       imgs.map(function (_, i) { return "<i" + (i === 0 ? ' class="on"' : "") + "></i>"; }).join("") +
       "</div></div>" +
-      "<h3>" + esc(p.name) + "</h3>" +
-      '<p class="sub">' + esc(L(p.subtitle)) + "</p>" +
+      '<div class="head"><div class="ht"><h3>' + esc(p.name) + "</h3>" +
+      '<p class="sub">' + esc(L(p.subtitle)) + "</p></div>" +
+      '<button type="button" class="share" data-share="' + esc(p.id) + '" aria-label="' + esc(T("shareAria")) + '">' + W_SHARE + "</button></div>" +
       '<ul class="specs">' + (L(p.specs) || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
       (p.note ? '<p class="note">' + esc(L(p.note)) + "</p>" : "") +
             (p.kind === "accessory" ? "" : '<div class="warranty">' +
