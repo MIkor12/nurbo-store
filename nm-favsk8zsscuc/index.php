@@ -653,7 +653,6 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<label class="chk po"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> Показывать строку «В подарок»</label>' +
       '<div class="po" id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Строка подарка (по-казахски)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
       '<label class="f"><span>Строка подарка (по-русски)</span><input type="text" id="gru" value="' + esc(p.giftRu) + '"></label></div>' +
-      '<label class="chk"><input type="checkbox" id="sold"' + (p.sold ? " checked" : "") + '> Продан</label>' +
       '<label class="chk"><input type="checkbox" id="hid"' + (p.hidden ? " checked" : "") + '> Скрыть на сайте</label>' +
       '</div>' +
       '<div class="card"><div class="t" style="margin-bottom:8px">Фото <span class="s">(первое — главное)</span></div><div class="photos" id="photos"></div>' +
@@ -704,7 +703,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       var cat = $("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value;
       return { id: p.id, kind: p.kind, compat: $("compat").value, original: $("orig").checked, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
         battery: $("bat").value, price: $("price").value, repaired: $("rep").checked, box: $("box").checked, gifts: $("gifts").checked,
-        giftKz: $("gkz").value, giftRu: $("gru").value, sold: $("sold").checked, hidden: $("hid").checked, images: p.images };
+        giftKz: $("gkz").value, giftRu: $("gru").value, sold: !!p.sold, hidden: $("hid").checked, images: p.images };
     }
     var ks = document.querySelector(".kindsw");
     if (ks) ks.onclick = function (e) {
