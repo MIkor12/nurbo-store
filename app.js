@@ -537,12 +537,19 @@
   brandEl.addEventListener("click", toTop);
   brandEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toTop(); } });
 
+  // Сервер тізімді бетке тікелей салады (window.__PRODUCTS): сонда ескі/өшірілген тауарлар жыпылықтамайды
+  var inlineLoaded = Array.isArray(window.__PRODUCTS);
+  if (inlineLoaded) {
+    PRODUCTS.length = 0;
+    window.__PRODUCTS.forEach(function (p) { PRODUCTS.push(p); });
+  }
+
   render();
   openFromHash();
 
   // Тауарларды серверден (админ панелінен) жүктеу; болмаса products.js ішіндегі сақтық тізім қалады
   (function loadRemote() {
-    if (!window.fetch) return;
+    if (!window.fetch || inlineLoaded) return;
     var done = false;
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
