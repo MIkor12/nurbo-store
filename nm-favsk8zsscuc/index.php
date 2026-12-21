@@ -376,8 +376,15 @@ if ($a === 'move') {
     $ps = $d['products'];
     foreach ($ps as $i => $p) {
         if ($p['id'] === $id) {
-            $j = $i + $dir;
-            if ($j >= 0 && $j < count($ps)) { $t = $ps[$i]; $ps[$i] = $ps[$j]; $ps[$j] = $t; }
+            if (isset($b['to'])) {
+                // нақты орынға жылжыту (0-ден басталады)
+                $to = max(0, min(count($ps) - 1, (int)$b['to']));
+                $it = array_splice($ps, $i, 1);
+                array_splice($ps, $to, 0, $it);
+            } else {
+                $j = $i + $dir;
+                if ($j >= 0 && $j < count($ps)) { $t = $ps[$i]; $ps[$i] = $ps[$j]; $ps[$j] = $t; }
+            }
             break;
         }
     }
@@ -581,9 +588,15 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
         '<button class="btn sm" data-edit="' + i + '">Изменить</button>' +
         '<button class="btn sm sec" data-sold="' + i + '">' + (p.sold ? "Вернуть в продажу" : "Отметить проданным") + '</button>' +
         '<button class="btn sm sec" data-hide="' + i + '">' + (p.hidden ? "Показать" : "Скрыть") + '</button>' +
-        '<button class="btn sm sec" data-up="' + i + '"' + (i === 0 || q ? " disabled" : "") + '>↑</button>' +
-        '<button class="btn sm sec" data-down="' + i + '"' + (i === S.products.length - 1 || q ? " disabled" : "") + '>↓</button>' +
-        '<button class="btn sm bad" data-del="' + i + '">Удалить</button></div></div>';
+        '<button class="btn sm sec" data-pos="' + i + '" title="Изменить позицию" style="font-weight:800;border-color:#4f46e5;color:#3730a3">№ ' + (i + 1) + '</button>' +
+        '<button class="btn sm sec" data-top="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑ В начало</button>' +
+        '<button class="btn sm bad" data-del="' + i + '">Удалить</button></div>' +
+        (S.pos === p.id ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
+          '<span class="s" style="width:100%">Новая позиция (1–' + S.products.length + '):</span>' +
+          '<input type="number" id="posin" inputmode="numeric" min="1" max="' + S.products.length + '" value="' + (i + 1) + '" style="width:100px">' +
+          '<button class="btn sm" data-go="' + i + '">Переместить</button>' +
+          '<button class="btn sm sec" data-poscancel="1">Отмена</button></div>' : "") +
+        '</div>';
     });
     if (q && !n) h = '<div class="card s">Ничего не найдено.</div>';
     return h;
@@ -603,22 +616,41 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     document.getElementById("clean").onclick = function () {
       api("cleanup", {}).then(function (j) { flash(j.ok ? "ok" : "err", j.ok ? "Удалено фото: " + j.removed : j.error); loadList(); });
     };
+    app.onkeydown = function (e) {
+      if (e.key === "Enter" && e.target && e.target.id === "posin") {
+        e.preventDefault();
+        var g = app.querySelector("[data-go]"); if (g) g.click();
+      }
+    };
     app.onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var ds = b.dataset, p;
       if (ds.edit !== undefined) { S.editing = JSON.parse(JSON.stringify(S.products[+ds.edit])); viewForm(); }
       else if (ds.sold !== undefined) act("toggle", { id: S.products[+ds.sold].id, field: "sold" });
       else if (ds.hide !== undefined) act("toggle", { id: S.products[+ds.hide].id, field: "hidden" });
-      else if (ds.up !== undefined) act("move", { id: S.products[+ds.up].id, dir: -1 });
-      else if (ds.down !== undefined) act("move", { id: S.products[+ds.down].id, dir: 1 });
+      else if (ds.top !== undefined) { S.pos = null; act("move", { id: S.products[+ds.top].id, to: 0 }, "Перемещено в начало"); }
+      else if (ds.pos !== undefined) {
+        var pid = S.products[+ds.pos].id;
+        S.pos = S.pos === pid ? null : pid;
+        document.getElementById("items").innerHTML = itemsHtml();
+        var pin = document.getElementById("posin"); if (pin) { pin.focus(); pin.select(); }
+      }
+      else if (ds.poscancel !== undefined) { S.pos = null; document.getElementById("items").innerHTML = itemsHtml(); }
+      else if (ds.go !== undefined) {
+        var inp = document.getElementById("posin"), n = parseInt(inp && inp.value, 10);
+        if (!n || n < 1) n = 1;
+        if (n > S.products.length) n = S.products.length;
+        var mid = S.products[+ds.go].id; S.pos = null;
+        act("move", { id: mid, to: n - 1 }, "Перемещено на позицию " + n);
+      }
       else if (ds.del !== undefined) {
         p = S.products[+ds.del];
         if (confirm("Удалить «" + p.name + "» вместе с фото?")) act("delete", { id: p.id });
       }
     };
   }
-  function act(action, body) {
-    api(action, body).then(function (j) { if (!j.ok) flash("err", j.error || "Ошибка"); loadList(); });
+  function act(action, body, okText) {
+    api(action, body).then(function (j) { if (!j.ok) flash("err", j.error || "Ошибка"); else if (okText) flash("ok", okText); loadList(); });
   }
 
   // ---------- форма
