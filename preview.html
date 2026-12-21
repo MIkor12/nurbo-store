@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Нұсқалар / Варианты</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --brand:#4f46e5; --brand-dark:#4338ca; --ink:#111827; --muted:#6b7280; --line:#e5e7f3; --bg:#fff; --soft:#f3f4fb; --surface:#fff; --green:#15803d; --text2:#4b5563; }
+    body.dark { --ink:#f3f4f6; --muted:#9ca3af; --line:#2a2d4a; --bg:#0f1020; --soft:#1a1c33; --surface:#15172b; --green:#4ade80; --text2:#cbd5e1; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    body { margin:0; font-family:Manrope,system-ui,sans-serif; background:var(--bg); color:var(--ink); padding:16px; transition:.2s; }
+    h1 { font-size:20px; margin:4px 0 6px; }
+    .hint { color:var(--muted); font-size:13px; margin:0 0 12px; }
+    .ctrl { display:flex; gap:8px; margin-bottom:16px; }
+    .ctrl button { border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:999px; padding:8px 16px; font:inherit; font-weight:700; font-size:13px; }
+    .variant { margin-bottom:30px; }
+    .variant h2 { font-size:15px; margin:0 0 3px; }
+    .variant > p { margin:0 0 10px; color:var(--muted); font-size:13px; }
+    .phone { border:1px solid var(--line); border-radius:18px; background:var(--bg); overflow:hidden; }
+    .top { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:8px; }
+    .logo { width:32px; height:32px; border-radius:50%; border:2px solid var(--brand); color:var(--brand); display:grid; place-items:center; font-weight:800; font-size:11px; }
+    .name { font-weight:800; letter-spacing:.08em; font-size:13px; }
+    .fake-search { margin:10px 12px; padding:11px 14px; border-radius:999px; background:var(--soft); color:var(--muted); font-size:14px; }
+    .pad { padding:0 12px 12px; }
+    svg { width:20px; height:20px; flex:none; }
+
+    /* A: hero */
+    .heroA { margin:12px 12px 4px; border-radius:18px; padding:16px; color:#fff; background:linear-gradient(135deg,#4f46e5 0%,#6d5ef0 55%,#8b7cf6 100%); position:relative; overflow:hidden; }
+    .heroA .shield { width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.18); display:grid; place-items:center; margin-bottom:10px; }
+    .heroA .shield svg { width:26px; height:26px; }
+    .heroA h3 { margin:0 0 6px; font-size:19px; line-height:1.2; }
+    .heroA p { margin:0 0 12px; font-size:13.5px; line-height:1.4; opacity:.92; }
+    .pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .pill { background:rgba(255,255,255,.18); border-radius:999px; padding:6px 11px; font-size:12.5px; font-weight:700; display:inline-flex; gap:6px; align-items:center; }
+    .pill svg { width:15px; height:15px; }
+
+    /* B: strip */
+    .strip { display:flex; gap:8px; overflow-x:auto; padding:10px 12px 4px; scrollbar-width:none; }
+    .strip::-webkit-scrollbar { display:none; }
+    .benefit { flex:none; display:flex; gap:9px; align-items:center; border:1px solid var(--line); background:var(--surface); border-radius:14px; padding:9px 12px; max-width:240px; }
+    .benefit .ic { width:32px; height:32px; border-radius:10px; background:var(--soft); color:var(--brand); display:grid; place-items:center; }
+    .benefit b { display:block; font-size:13px; line-height:1.2; }
+    .benefit span { display:block; font-size:11.5px; color:var(--muted); line-height:1.25; margin-top:1px; }
+
+    /* C: in every card + intro line */
+    .intro { margin:10px 12px 0; font-size:13px; color:var(--text2); display:flex; gap:8px; align-items:flex-start; }
+    .intro svg { color:var(--brand); margin-top:1px; }
+    .card { margin:10px 12px 12px; border:1px solid var(--line); border-radius:18px; padding:10px; background:var(--surface); }
+    .img { aspect-ratio:16/9; border-radius:12px; background:linear-gradient(135deg,#e9e7ff,#cfd0ff); display:grid; place-items:center; color:#6b6bd6; font-weight:700; }
+    .card h4 { margin:10px 0 2px; font-size:19px; }
+    .card .sub { color:var(--muted); font-size:14px; margin:0 0 6px; }
+    .note { color:var(--green); font-weight:700; font-size:14px; margin:4px 0 8px; }
+    .warranty { border-radius:14px; background:var(--soft); border:1px solid var(--line); padding:10px 12px; margin:6px 0 10px; display:grid; gap:7px; }
+    .warranty .row { display:flex; gap:9px; align-items:center; font-size:13px; font-weight:600; }
+    .warranty .row svg { color:var(--brand); width:18px; height:18px; }
+    .price { font-size:22px; font-weight:800; margin-bottom:8px; }
+    .add { width:100%; padding:12px; border:0; border-radius:14px; background:var(--brand); color:#fff; font:inherit; font-weight:700; }
+  </style>
+</head>
+<body>
+  <h1>Сенім блогының нұсқалары</h1>
+  <p class="hint">Үш нұсқаны қарап, A, B немесе C деп жазыңыз. Төмендегі батырмалармен тіл мен тақырыпты ауыстырып көріңіз.</p>
+  <div class="ctrl"><button id="bl">RU / KZ</button><button id="bt">☀ / 🌙</button></div>
+
+  <div id="out"></div>
+
+  <script>
+    var I = {
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+      spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+      gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M8.5 8a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8s1-5 3.5-5a2.5 2.5 0 1 1 0 5"/></svg>'
+    };
+    var TXT = {
+      ru: {
+        lead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.",
+        hero: "Проверенные телефоны", ver: "Проверка перед выдачей", war: "Гарантия", clean: "1 год бесплатной чистки",
+        gifts: "Стекло, чехол, iCloud и перенос данных — бесплатно",
+        b1t: "Проверенные телефоны", b1s: "Строгая проверка перед выдачей",
+        b2t: "Гарантия", b2s: "На каждый телефон",
+        b3t: "1 год бесплатной чистки", b3s: "Чистка телефона и динамиков",
+        b4t: "Подарки", b4s: "Стекло, чехол, iCloud, перенос данных",
+        intro: "Все телефоны проверены до продажи. Гарантия и бесплатная чистка 1 год.",
+        add: "В корзину", ask: "Цену уточняйте", sub: "128 ГБ, золотой", note: "В подарок: стекло, чехол, iCloud"
+      },
+      kz: {
+        lead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.",
+        hero: "Тексерістен өткен телефондар", ver: "Берер алдында тексеріледі", war: "Кепілдік", clean: "1 жыл тегін тазалау",
+        gifts: "Стекло, чехол, iCloud, деректерді көшіру тегін",
+        b1t: "Тексерістен өткен", b1s: "Берер алдында мықты тексеріс",
+        b2t: "Кепілдік", b2s: "Әр телефонға",
+        b3t: "1 жыл тегін тазалау", b3s: "Телефон мен динамиктерді тазалау",
+        b4t: "Сыйлықтар", b4s: "Стекло, чехол, iCloud, деректерді көшіру",
+        intro: "Барлық телефон сатылмай тұрып тексеріледі. Кепілдік және 1 жыл тегін тазалау.",
+        add: "Себетке салу", ask: "Бағасын сұраңыз", sub: "128 ГБ, алтын түсті", note: "Сыйлыққа: стекло, чехол, iCloud"
+      }
+    };
+    var lang = "ru";
+    function hdr() { return '<div class="top"><div class="brand"><span class="logo">NM</span><span class="name">NURBOMOBILE</span></div></div>'; }
+    function card(t, withWarranty) {
+      return '<div class="card"><div class="img">iPhone 13 Pro</div><h4>iPhone 13 Pro</h4><p class="sub">' + t.sub + '</p>' +
+        '<p class="note">' + t.note + '</p>' +
+        (withWarranty ? '<div class="warranty"><div class="row">' + I.check + t.ver + '</div><div class="row">' + I.shield + t.war + '</div><div class="row">' + I.spark + t.clean + '</div></div>' : '') +
+        '<div class="price" style="font-size:17px;font-weight:600;color:var(--text2)">' + t.ask + '</div><button class="add">' + t.add + '</button></div>';
+    }
+    function draw() {
+      var t = TXT[lang];
+      document.getElementById("out").innerHTML =
+        '<div class="variant"><h2>A — Бірінші көрінетін үлкен баннер</h2><p>Сайтқа кіргенде ең алдымен көрінеді. Негізгі сөздеріңіз үлкен, түсі брендке сай.</p><div class="phone">' + hdr() +
+          '<div class="heroA"><div class="shield">' + I.shield + '</div><h3>' + t.hero + '</h3><p>' + t.lead + '</p>' +
+          '<div class="pills"><span class="pill">' + I.check + t.ver + '</span><span class="pill">' + I.shield + t.war + '</span><span class="pill">' + I.spark + t.clean + '</span><span class="pill">' + I.gift + t.gifts + '</span></div></div>' +
+          '<div class="fake-search">iPhone 15, AirPods...</div></div></div>' +
+
+        '<div class="variant"><h2>B — Шағын жолақ (сырғытылатын)</h2><p>Тауарлар бірінші көрінеді, ал артықшылықтар шапканың астында шағын карточкалармен тұрады.</p><div class="phone">' + hdr() +
+          '<div class="strip">' +
+            '<div class="benefit"><div class="ic">' + I.check + '</div><div><b>' + t.b1t + '</b><span>' + t.b1s + '</span></div></div>' +
+            '<div class="benefit"><div class="ic">' + I.shield + '</div><div><b>' + t.b2t + '</b><span>' + t.b2s + '</span></div></div>' +
+            '<div class="benefit"><div class="ic">' + I.spark + '</div><div><b>' + t.b3t + '</b><span>' + t.b3s + '</span></div></div>' +
+            '<div class="benefit"><div class="ic">' + I.gift + '</div><div><b>' + t.b4t + '</b><span>' + t.b4s + '</span></div></div>' +
+          '</div><div class="fake-search">iPhone 15, AirPods...</div></div></div>' +
+
+        '<div class="variant"><h2>C — Әр телефон карточкасының ішінде</h2><p>Шаблонға кіреді: барлық телефонда «тексерілді · кепілдік · 1 жыл тазалау» блогы тұрады, жоғарыда бір жолдық ескерту.</p><div class="phone">' + hdr() +
+          '<div class="intro">' + I.shield + '<span>' + t.intro + '</span></div>' + card(t, true) + '</div></div>';
+    }
+    document.getElementById("bl").onclick = function () { lang = lang === "ru" ? "kz" : "ru"; draw(); };
+    document.getElementById("bt").onclick = function () { document.body.classList.toggle("dark"); };
+    draw();
+  </script>
+</body>
+</html>
