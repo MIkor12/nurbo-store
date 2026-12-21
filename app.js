@@ -267,7 +267,7 @@
   }
   function shareProduct(p) {
     if (!p) return;
-    var url = location.origin + location.pathname + "?p=" + encodeURIComponent(p.id);
+    var url = location.origin + location.pathname + "#" + p.id;
     var sub = L(p.subtitle);
     var bat = (L(p.specs) || []).filter(function (x) { return /^(Ёмкость|Ёмкость|Батарея)/.test(x); })[0];
     var text = p.name + (sub ? ", " + sub : "") + (bat ? ", " + bat : "") + " — " + (p.price ? money(p.price) : T("askShort"));
@@ -277,13 +277,9 @@
       copyText(text + "\n" + url).then(function () { toast(T("copied")); }).catch(function () { window.prompt("", url); });
     }
   }
-  // Сілтеме арқылы нақты карточкаға өту: nurbo.store/?p=id (немесе #id)
+  // Сілтеме арқылы нақты карточкаға өту: nurbo.store/#id
   function openFromHash() {
-    var id = "";
-    try {
-      id = decodeURIComponent((location.hash || "").slice(1));
-      if (!id) id = new URLSearchParams(location.search).get("p") || "";
-    } catch (e) { id = ""; }
+    var id = decodeURIComponent((location.hash || "").slice(1));
     var p = id && byId(id);
     if (!p) return;
     state.kind = kindOf(p); state.category = ALL; state.query = ""; searchEl.value = "";
