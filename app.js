@@ -229,7 +229,8 @@
     if (!p) return;
     var url = location.origin + location.pathname + "#" + p.id;
     var sub = L(p.subtitle);
-    var text = p.name + (sub ? ", " + sub : "") + " — " + (p.price ? money(p.price) : T("askShort"));
+    var bat = (L(p.specs) || []).filter(function (x) { return /^Батарея/.test(x); })[0];
+    var text = p.name + (sub ? ", " + sub : "") + (bat ? ", " + bat : "") + " — " + (p.price ? money(p.price) : T("askShort"));
     if (navigator.share) {
       navigator.share({ title: p.name, text: text, url: url }).catch(function () {});
     } else {
