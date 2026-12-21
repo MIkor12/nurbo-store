@@ -147,6 +147,9 @@ function build_product($in, $old, $COLORS) {
         $v = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $v);
         return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
     };
+    $kind = (($in['kind'] ?? '') === 'accessory') ? 'accessory' : 'phone';
+    $compat = $str($in['compat'] ?? '', 80);
+    $orig = !empty($in['original']);
     $name = $str($in['name'] ?? '', 60);
     $cat  = $str($in['category'] ?? '', 30);
     if ($name === '') { fail('Телефонның атын жазыңыз'); }
@@ -185,10 +188,17 @@ function build_product($in, $old, $COLORS) {
     $subRu = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cRu]);
     $subKz = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cKz]);
     $specRu = []; $specKz = [];
+    if ($kind === 'accessory') {
+        $subRu = array_filter([$compat, $cRu]); $subKz = array_filter([$compat, $cKz]);
+        if ($orig) { $specRu[] = 'Оригинал'; $specKz[] = 'Түпнұсқа'; }
+        if ($box) { $specRu[] = 'В упаковке'; $specKz[] = 'Қорапта'; }
+        $mem = null; $battery = null; $repaired = false; $gifts = false;
+    } elseif (true) {
     if ($battery !== null) { $specRu[] = 'Батарея ' . $battery . '%'; $specKz[] = 'Батарея ' . $battery . '%'; }
     $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
     $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
     if ($box) { $specRu[] = 'С коробкой'; $specKz[] = 'Қорабымен'; }
+    }
 
     $id = $old['id'] ?? (preg_replace('/[^a-z0-9]+/', '-', strtolower(@iconv('UTF-8', 'ASCII//TRANSLIT', $name) ?: 'phone')) . '-' . bin2hex(random_bytes(3)));
     $id = trim($id, '-');
@@ -204,6 +214,7 @@ function build_product($in, $old, $COLORS) {
         'images'   => $imgs,
         'sold'     => !empty($in['sold']),
         'hidden'   => !empty($in['hidden']),
+        'kind' => $kind, 'compat' => $compat, 'original' => $orig,
         // форманы қайта толтыру үшін шикі өрістер
         'mem' => $mem, 'colorKey' => $ck, 'colorRu' => $cRu, 'colorKz' => $cKz,
         'battery' => $battery, 'repaired' => $repaired, 'box' => $box,
@@ -462,6 +473,8 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
 .ph .c{position:absolute;left:5px;top:5px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
 .ph .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.45)}
 .ph .ctl button{flex:1;border:0;background:transparent;color:#fff;padding:7px 0;font-size:16px}
+.card .ao{display:none}.card.acc .ao{display:block}.card.acc .ao.chk{display:flex}.card.acc .po{display:none!important}.card.acc .two{grid-template-columns:1fr}
+.kindsw{display:flex;gap:6px;margin-bottom:12px}.kindsw button{flex:1}.kindsw .btn:not(.sec){pointer-events:none}
 .msg{padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px}
 .msg.err{background:#fee2e2;color:#991b1b}.msg.ok{background:#dcfce7;color:#166534}
 .foot{color:var(--muted);font-size:13px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -545,7 +558,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       h += '<div class="card"><div class="row"><div class="thumb" style="background-image:url(\'' + esc(img) + '\')"></div><div class="grow">' +
         '<div class="t">' + esc(p.name) + '</div><div class="s">' + esc((p.subtitle && p.subtitle.ru) || "") + '</div>' +
         '<div class="s">' + (p.price ? esc(String(p.price).replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " ₸" : "баға сұралады") + '</div>' +
-        '<div style="margin-top:4px">' + (p.sold ? '<span class="badge b-sold">Сатылды</span>' : "") + (p.hidden ? '<span class="badge b-hid">Жасырын</span>' : "") + '</div></div></div>' +
+        '<div style="margin-top:4px">' + (p.kind === "accessory" ? '<span class="badge b-hid" style="background:#e0e7ff;color:#3730a3">Аксессуар</span>' : "") + (p.sold ? '<span class="badge b-sold">Сатылды</span>' : "") + (p.hidden ? '<span class="badge b-hid">Жасырын</span>' : "") + '</div></div></div>' +
         '<div class="acts">' +
         '<button class="btn sm" data-edit="' + i + '">Өңдеу</button>' +
         '<button class="btn sm sec" data-sold="' + i + '">' + (p.sold ? "Сатылды ✓ қайтару" : "Сатылды деп белгілеу") + '</button>' +
@@ -585,12 +598,13 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
 
   // ---------- форма
   function blank() {
-    return { id: "", category: "iPhone", name: "", mem: "", colorKey: "black", colorRu: "", colorKz: "", battery: "", repaired: false, box: false,
+    return { id: "", kind: "phone", compat: "", original: false, category: "iPhone", name: "", mem: "", colorKey: "black", colorRu: "", colorKz: "", battery: "", repaired: false, box: false,
       gifts: true, giftKz: "Сыйлыққа: стекло, чехол, iCloud", giftRu: "В подарок: стекло, чехол, iCloud", price: "", images: [], sold: false, hidden: false };
   }
   function cats() {
-    var c = ["iPhone", "Samsung", "Xiaomi", "Басқа"];
-    S.products.forEach(function (p) { if (c.indexOf(p.category) < 0) c.push(p.category); });
+    var c = S.editing && S.editing.kind === "accessory" ? ["Чехлы", "Зарядки", "Кабели", "Наушники"] : ["iPhone", "Samsung", "Xiaomi", "Басқа"];
+    S.products.forEach(function (p) { if ((p.kind === "accessory") === (S.editing && S.editing.kind === "accessory") && c.indexOf(p.category) < 0) c.push(p.category); });
+    if (S.editing && S.editing.category && c.indexOf(S.editing.category) < 0) c.push(S.editing.category);
     return c;
   }
   function viewForm() {
@@ -599,22 +613,25 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<option value="other"' + (p.colorKey === "other" ? " selected" : "") + ">Басқа түс…</option>" +
       '<option value=""' + (!p.colorKey ? " selected" : "") + ">Көрсетпеу</option>";
     var catOpts = cats().map(function (c) { return '<option' + (p.category === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + '<option value="__new">Жаңа санат…</option>';
-    app.innerHTML = '<div class="bar"><h1>' + (isNew ? "Жаңа телефон" : "Өңдеу") + '</h1><button class="btn sec sm" id="back">← Артқа</button></div>' + flashHtml() +
-      '<div class="card">' +
-      '<label class="f"><span>Атауы</span><input type="text" id="name" maxlength="60" placeholder="iPhone 13 Pro" value="' + esc(p.name) + '"></label>' +
+    app.innerHTML = '<div class="bar"><h1>' + (isNew ? (p.kind === "accessory" ? "Жаңа аксессуар" : "Жаңа телефон") : "Өңдеу") + '</h1><button class="btn sec sm" id="back">← Артқа</button></div>' + flashHtml() +
+      (isNew ? '<div class="kindsw"><button class="btn' + (p.kind === "accessory" ? " sec" : "") + '" data-k="phone">Телефон</button><button class="btn' + (p.kind === "accessory" ? "" : " sec") + '" data-k="accessory">Аксессуар</button></div>' : "") +
+      '<div class="card' + (p.kind === "accessory" ? " acc" : "") + '">' +
+      '<label class="f"><span>Атауы</span><input type="text" id="name" maxlength="60" placeholder="' + (p.kind === "accessory" ? "Чехол Silicone" : "iPhone 13 Pro") + '" value="' + esc(p.name) + '"></label>' +
+      '<label class="f ao"><span>Қай телефонға / үлгісі (мысалы: iPhone 14, Type-C 20W)</span><input type="text" id="compat" maxlength="80" value="' + esc(p.compat) + '"></label>' +
+      '<label class="chk ao"><input type="checkbox" id="orig"' + (p.original ? " checked" : "") + '> Түпнұсқа (оригинал)</label>' +
       '<div class="two"><label class="f"><span>Санат</span><select id="cat">' + catOpts + '</select></label>' +
-      '<label class="f"><span>Жады, ГБ</span><input type="number" inputmode="numeric" id="mem" placeholder="128" value="' + esc(p.mem) + '"></label></div>' +
+      '<label class="f po"><span>Жады, ГБ</span><input type="number" inputmode="numeric" id="mem" placeholder="128" value="' + esc(p.mem) + '"></label></div>' +
       '<input type="text" id="catnew" placeholder="Жаңа санаттың аты" style="display:none;margin:-4px 0 12px">' +
       '<label class="f"><span>Түсі</span><select id="color">' + colorOpts + '</select></label>' +
       '<div class="two" id="colorOther" style="display:' + (p.colorKey === "other" ? "grid" : "none") + '">' +
       '<label class="f"><span>Түсі (орысша)</span><input type="text" id="cru" value="' + esc(p.colorRu) + '"></label>' +
       '<label class="f"><span>Түсі (қазақша)</span><input type="text" id="ckz" value="' + esc(p.colorKz) + '"></label></div>' +
-      '<div class="two"><label class="f"><span>Батарея, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
+      '<div class="two"><label class="f po"><span>Батарея, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
       '<label class="f"><span>Баға, ₸</span><input type="number" inputmode="numeric" id="price" placeholder="179000" value="' + esc(p.price) + '"></label></div>' +
-      '<label class="chk"><input type="checkbox" id="rep"' + (p.repaired ? " checked" : "") + '> Жөнделген (ремонтировался)</label>' +
-      '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> Қорабымен</label>' +
-      '<label class="chk"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> «Сыйлыққа» жолын көрсету</label>' +
-      '<div id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Сыйлық жолы (қазақша)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
+      '<label class="chk po"><input type="checkbox" id="rep"' + (p.repaired ? " checked" : "") + '> Жөнделген (ремонтировался)</label>' +
+      '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> ' + (p.kind === "accessory" ? "Қаптамада (упаковкада)" : "Қорабымен") + '</label>' +
+      '<label class="chk po"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> «Сыйлыққа» жолын көрсету</label>' +
+      '<div class="po" id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Сыйлық жолы (қазақша)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
       '<label class="f"><span>Сыйлық жолы (орысша)</span><input type="text" id="gru" value="' + esc(p.giftRu) + '"></label></div>' +
       '<label class="chk"><input type="checkbox" id="sold"' + (p.sold ? " checked" : "") + '> Сатылды</label>' +
       '<label class="chk"><input type="checkbox" id="hid"' + (p.hidden ? " checked" : "") + '> Сайтта жасыру</label>' +
@@ -663,11 +680,21 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
         });
       })();
     };
-    $("save").onclick = function () {
+    function collect() {
       var cat = $("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value;
-      var out = { id: p.id, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
+      return { id: p.id, kind: p.kind, compat: $("compat").value, original: $("orig").checked, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
         battery: $("bat").value, price: $("price").value, repaired: $("rep").checked, box: $("box").checked, gifts: $("gifts").checked,
         giftKz: $("gkz").value, giftRu: $("gru").value, sold: $("sold").checked, hidden: $("hid").checked, images: p.images };
+    }
+    var ks = document.querySelector(".kindsw");
+    if (ks) ks.onclick = function (e) {
+      var b = e.target.closest("button"); if (!b || b.dataset.k === p.kind) return;
+      var cur = collect(); cur.kind = b.dataset.k;
+      cur.category = cur.kind === "accessory" ? "Чехлы" : "iPhone";
+      S.editing = cur; viewForm();
+    };
+    $("save").onclick = function () {
+      var out = collect();
       $("save").disabled = true;
       api("save", { product: out }).then(function (j) {
         if (j.ok) { flash("ok", "Сақталды ✓"); S.editing = null; loadList(); }

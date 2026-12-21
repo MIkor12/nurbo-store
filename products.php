@@ -18,6 +18,7 @@ if (is_array($d) && isset($d['products']) && is_array($d['products'])) {
             'price' => isset($p['price']) && $p['price'] !== null ? (int)$p['price'] : null,
             'images' => array_values((array)($p['images'] ?? [])),
             'sold' => !empty($p['sold']),
+            'kind' => (($p['kind'] ?? '') === 'accessory') ? 'accessory' : 'phone',
         ];
         if (!empty($p['note']) && is_array($p['note'])) { $e['note'] = ['kz' => (string)($p['note']['kz'] ?? ''), 'ru' => (string)($p['note']['ru'] ?? '')]; }
         $out[] = $e;

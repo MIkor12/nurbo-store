@@ -253,3 +253,9 @@ body.lock { overflow: hidden; }
 .add:disabled { background: #9ca3af; cursor: default; }
 
 .trade-note { margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; background: var(--soft); border: 1px dashed var(--brand); font-size: 13px; color: var(--ink); }
+
+/* Телефондар / Аксессуарлар ауыстырғышы */
+.seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 3px; margin: 0 0 10px; }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 10px 6px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.seg button.on { background: var(--brand); color: #fff; }
+.seg[hidden] { display: none; }
