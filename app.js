@@ -68,6 +68,8 @@
       '<text x="300" y="640" font-family="Arial" font-size="34" font-weight="700" text-anchor="middle" fill="rgba(0,0,0,.45)">' + esc(name) + '</text></svg>';
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
+  // Галереяда жоғары сапалы нұсқа (images/lg/) ашылады
+  function bigSrc(src) { return src.indexOf("images/") === 0 ? "images/lg/" + src.slice(7) : src; }
   function imagesOf(p) {
     if (p.images && p.images.length) {
       return p.images.map(function (src) { return src + "?v=" + (window.SITE_V || "1"); });
@@ -152,7 +154,7 @@
     var img = e.target.closest(".slides img");
     if (img) {
       var p = byId(img.closest(".card").dataset.id);
-      openLightbox(imagesOf(p), +img.dataset.i);
+      openLightbox(imagesOf(p).map(bigSrc), +img.dataset.i);
     }
   });
   // Нүктелерді жаңарту (свайп кезінде)
