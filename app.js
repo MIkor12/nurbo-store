@@ -179,13 +179,53 @@
   $("lbPrev").onclick = function () { stepLb(-1); };
   $("lbNext").onclick = function () { stepLb(1); };
   $("lbClose").onclick = closeLb;
-  var tx = null;
-  lb.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  // Саусақпен жоғары/төмен итергенде сурет жабылады, оңға/солға сырғытқанда ауысады
+  var lbStage = lb.querySelector(".lb-stage");
+  var lbBars = lb.querySelectorAll(".lb-top, .lb-nav");
+  var tx = null, ty = null, drag = null;
+  function lbReset(animate) {
+    lbStage.style.transition = animate ? "transform .2s ease" : "none";
+    lbStage.style.transform = "";
+    lb.style.background = "";
+    for (var i = 0; i < lbBars.length; i++) lbBars[i].style.opacity = "";
+  }
+  lb.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; drag = null;
+    lbStage.style.transition = "none";
+  }, { passive: true });
+  lb.addEventListener("touchmove", function (e) {
+    if (tx === null) return;
+    var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (!drag) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      drag = Math.abs(dy) > Math.abs(dx) ? "v" : "h";
+    }
+    if (drag === "v") {
+      e.preventDefault();
+      var k = Math.min(Math.abs(dy) / 400, 1);
+      lbStage.style.transform = "translateY(" + dy + "px) scale(" + (1 - k * 0.15) + ")";
+      lb.style.background = "rgba(15,16,48," + (1 - k * 0.75) + ")";
+      for (var i = 0; i < lbBars.length; i++) lbBars[i].style.opacity = 1 - k;
+    }
+  }, { passive: false });
   lb.addEventListener("touchend", function (e) {
     if (tx === null) return;
-    var dx = e.changedTouches[0].clientX - tx; tx = null;
-    if (Math.abs(dx) > 50) stepLb(dx < 0 ? 1 : -1);
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    var mode = drag; tx = null; drag = null;
+    if (mode === "v") {
+      if (Math.abs(dy) > 90) {
+        lbStage.style.transition = "transform .18s ease-in";
+        lbStage.style.transform = "translateY(" + (dy < 0 ? "-" : "") + "100vh)";
+        setTimeout(function () { closeLb(); lbReset(false); }, 170);
+      } else {
+        lbReset(true);
+      }
+    } else if (mode === "h" && Math.abs(dx) > 50) {
+      stepLb(dx < 0 ? 1 : -1);
+    }
   });
+  lb.addEventListener("touchcancel", function () { tx = null; drag = null; lbReset(true); });
 
   // ---------- Себет ----------
   var sheet = $("sheet");

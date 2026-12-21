@@ -159,12 +159,14 @@ body.lock { overflow: hidden; }
   display: flex; flex-direction: column;
 }
 .lightbox[hidden], .sheet[hidden] { display: none; }
+.lightbox, .lightbox * { touch-action: none; }
+.lightbox { overscroll-behavior: contain; }
 .lb-top {
   display: flex; justify-content: space-between; align-items: center;
   padding: 16px; padding-top: calc(16px + env(safe-area-inset-top));
   color: #fff; font-weight: 600;
 }
-.lb-stage { flex: 1; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; }
+.lb-stage { flex: 1; display: grid; place-items: center; overflow: hidden; }
 .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .lb-nav {
   display: flex; justify-content: center; gap: 16px;
