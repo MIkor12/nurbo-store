@@ -185,8 +185,9 @@ function build_product($in, $old, $COLORS) {
     }
     if (count($imgs) > 12) { fail('Не более 12 фото на товар'); }
 
-    $subRu = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cRu]);
-    $subKz = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cKz]);
+    $memTxt = $mem === null ? '' : (($mem >= 1024 && $mem % 1024 === 0) ? ($mem / 1024) . ' ТБ' : $mem . ' ГБ');
+    $subRu = array_filter([$memTxt, $cRu]);
+    $subKz = array_filter([$memTxt, $cKz]);
     $specRu = []; $specKz = [];
     if ($kind === 'accessory') {
         $subRu = array_filter([$compat, $cRu]); $subKz = array_filter([$compat, $cKz]);
@@ -632,6 +633,9 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     var colorOpts = Object.keys(S.colors).map(function (k) { return '<option value="' + k + '"' + (p.colorKey === k ? " selected" : "") + ">" + esc(S.colors[k][0]) + "</option>"; }).join("") +
       '<option value="other"' + (p.colorKey === "other" ? " selected" : "") + ">Другой цвет…</option>" +
       '<option value=""' + (!p.colorKey ? " selected" : "") + ">Не указывать</option>";
+    var memList = [32, 64, 128, 256, 512, 1024];
+    if (p.mem && memList.indexOf(+p.mem) < 0) { memList.push(+p.mem); memList.sort(function (a, b) { return a - b; }); }
+    var memOpts = '<option value="">—</option>' + memList.map(function (m) { return '<option value="' + m + '"' + (+p.mem === m ? " selected" : "") + ">" + (m >= 1024 && m % 1024 === 0 ? (m / 1024) + " ТБ" : m + " ГБ") + "</option>"; }).join("");
     var catOpts = cats().map(function (c) { return '<option' + (p.category === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + '<option value="__new">Новая категория…</option>';
     app.innerHTML = '<div class="bar"><h1>' + (isNew ? (p.kind === "accessory" ? "Новый аксессуар" : "Новый телефон") : "Изменить") + '</h1><button class="btn sec sm" id="back">← Назад</button></div>' + flashHtml() +
       (isNew ? '<div class="kindsw"><button class="btn' + (p.kind === "accessory" ? " sec" : "") + '" data-k="phone">Телефон</button><button class="btn' + (p.kind === "accessory" ? "" : " sec") + '" data-k="accessory">Аксессуар</button></div>' : "") +
@@ -640,7 +644,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<label class="f ao"><span>Для какого телефона / модель (например: iPhone 14, Type-C 20W)</span><input type="text" id="compat" maxlength="80" value="' + esc(p.compat) + '"></label>' +
       '<label class="chk ao"><input type="checkbox" id="orig"' + (p.original ? " checked" : "") + '> Оригинал</label>' +
       '<div class="two"><label class="f"><span>Категория</span><select id="cat">' + catOpts + '</select></label>' +
-      '<label class="f po"><span>Память, ГБ</span><input type="number" inputmode="numeric" id="mem" placeholder="128" value="' + esc(p.mem) + '"></label></div>' +
+      '<label class="f po"><span>Память</span><select id="mem">' + memOpts + '</select></label></div>' +
       '<input type="text" id="catnew" placeholder="Название новой категории" style="display:none;margin:-4px 0 12px">' +
       '<label class="f"><span>Цвет</span><select id="color">' + colorOpts + '</select></label>' +
       '<div class="two" id="colorOther" style="display:' + (p.colorKey === "other" ? "grid" : "none") + '">' +
