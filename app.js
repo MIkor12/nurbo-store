@@ -13,7 +13,7 @@
       total: "Итого", yourName: "Ваше имя", namePh: "Айгерим",
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
-      close: "Закрыть", prev: "Назад", next: "Вперёд",
+      close: "Закрыть", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE.", nameLbl: "Имя"
     },
     kz: {
@@ -26,7 +26,7 @@
       total: "Барлығы", yourName: "Атыңыз", namePh: "Айгерім",
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
-      close: "Жабу", prev: "Алдыңғы", next: "Келесі",
+      close: "Жабу", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс.", nameLbl: "Аты"
     }
   };
@@ -88,8 +88,7 @@
     for (i = 0; i < n.length; i++) n[i].setAttribute("placeholder", T(n[i].getAttribute("data-i18n-ph")));
     n = document.querySelectorAll("[data-i18n-aria]");
     for (i = 0; i < n.length; i++) n[i].setAttribute("aria-label", T(n[i].getAttribute("data-i18n-aria")));
-    n = document.querySelectorAll("#lang [data-l]");
-    for (i = 0; i < n.length; i++) n[i].className = n[i].getAttribute("data-l") === lang ? "on" : "";
+    $("lang").textContent = lang.toUpperCase();
   }
 
   // ---------- Санаттар ----------
@@ -271,6 +270,16 @@
     lang = lang === "ru" ? "kz" : "ru";
     try { localStorage.setItem("nurbo_lang", lang); } catch (e) {}
     render();
+  };
+
+  // ---------- Күндіз / түн ----------
+  $("theme").onclick = function () {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("nurbo_theme", next); } catch (e) {}
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", next === "dark" ? "#0f1020" : "#4f46e5");
   };
 
   render();
