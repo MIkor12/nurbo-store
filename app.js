@@ -10,11 +10,11 @@
       search: "iPhone 15, AirPods...", searchAria: "Поиск",
       all: "Все", cart: "Корзина", cartTitle: "Корзина", openCart: "Открыть корзину",
       nothing: "Ничего не найдено", cartEmpty: "Корзина пуста",
-      total: "Итого", yourName: "Ваше имя", namePh: "Айгерим",
+      total: "Итого",
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
       close: "Закрыть", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
-      greet: "Здравствуйте! Заказ с сайта NURBOMOBILE.", nameLbl: "Имя"
+      greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
       title: "NURBOMOBILE (nurbo.store) — iPhone, Samsung телефондарын сатып алу",
@@ -23,11 +23,11 @@
       search: "iPhone 15, AirPods...", searchAria: "Іздеу",
       all: "Барлығы", cart: "Себет", cartTitle: "Себет", openCart: "Себетті ашу",
       nothing: "Ештеңе табылмады", cartEmpty: "Себет бос",
-      total: "Барлығы", yourName: "Атыңыз", namePh: "Айгерім",
+      total: "Барлығы",
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
       close: "Жабу", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
-      greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс.", nameLbl: "Аты"
+      greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
   };
   var lang = "ru"; // клиенттер кіргенде әдепкі тіл — орысша
@@ -309,23 +309,16 @@
   });
 
   // ---------- WhatsApp ----------
-  var nameEl = $("custName");
-  nameEl.value = localStorage.getItem("nurbo_name") || "";
   $("waSend").onclick = function () {
-    var name = nameEl.value.trim();
-    if (!name) { nameEl.parentNode.classList.add("err"); nameEl.focus(); return; }
-    nameEl.parentNode.classList.remove("err");
-    try { localStorage.setItem("nurbo_name", name); } catch (e) {}
     var entries = cartEntries(), total = 0;
     var lines = entries.map(function (x, i) {
       total += (x.p.price || 0) * x.q;
       return (i + 1) + ". " + x.p.name + " (" + L(x.p.subtitle) + ") × " + x.q + " — " + (x.p.price ? money(x.p.price * x.q) : T("askShort"));
     });
-    var msg = T("greet") + "\n" + T("nameLbl") + ": " + name + "\n\n" + lines.join("\n") +
+    var msg = T("greet") + "\n\n" + lines.join("\n") +
       "\n\n" + T("total") + ": " + money(total);
     window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
-  nameEl.addEventListener("input", function () { nameEl.parentNode.classList.remove("err"); });
 
   // ---------- Тіл ауыстырғыш RU ⇄ KZ ----------
   function render() { applyStatic(); renderChips(); renderGrid(); refreshCardTexts(); updateUi(); }

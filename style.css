@@ -210,14 +210,6 @@ body.lock { overflow: hidden; }
 .cart-empty { color: var(--muted); text-align: center; padding: 48px 0; }
 .sheet-foot { padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-bottom: 14px; }
-.field { display: block; margin-bottom: 14px; }
-.field span { display: block; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
-.field input {
-  width: 100%; padding: 14px 16px; font-size: 16px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--soft); outline: none;
-}
-.field input:focus { border-color: var(--brand); background: var(--surface); }
-.field.err input { border-color: #dc2626; }
 .wa-btn {
   width: 100%; padding: 16px; border: 0; border-radius: 14px;
   background: var(--wa); color: #052e16; font-weight: 800; font-size: 16px;
