@@ -13,7 +13,7 @@
       total: "Итого",
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", sold: "Продан", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
-      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", secPhones: "Телефоны", secAcc: "Аксессуары", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
+      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", promoT: "Чехол, зарядка, кабель", promoS: "Оригинальные аксессуары", promoGo: "Смотреть →", secPhones: "Телефоны", secAcc: "Аксессуары", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
@@ -26,7 +26,7 @@
       total: "Барлығы",
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", sold: "Сатылды", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
-      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", secPhones: "Телефондар", secAcc: "Аксессуарлар", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
+      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", promoT: "Чехол, зарядка, кабель", promoS: "Түпнұсқа аксессуарлар", promoGo: "Көру →", secPhones: "Телефондар", secAcc: "Аксессуарлар", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
   };
@@ -392,6 +392,8 @@
     var entries = cartEntries();
     var count = entries.reduce(function (s, x) { return s + x.q; }, 0);
     $("cartCount").textContent = count;
+    var hasAccP = PRODUCTS.some(function (p) { return kindOf(p) === "acc" && !p.sold; });
+    $("accPromo").hidden = !(hasAccP && entries.length);
     var tn = document.querySelector(".trade-note");
     if (tn) tn.hidden = !entries.some(function (x) { return x.p.kind !== "accessory"; });
     // карточкалардағы батырмалар
@@ -430,6 +432,12 @@
   if (vv) { vv.addEventListener("resize", fitSheet); vv.addEventListener("scroll", fitSheet); }
   $("cartOpen").onclick = function () {
     sheet.hidden = false; document.body.classList.add("lock"); fitSheet();
+  };
+  $("accPromo").onclick = function () {
+    $("cartClose").onclick();
+    var b = segEl.querySelector('[data-kind="acc"]');
+    if (b) b.click();
+    segEl.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $("cartClose").onclick = function () {
     sheet.hidden = true; document.body.classList.remove("lock");
