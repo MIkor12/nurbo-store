@@ -553,7 +553,20 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
   function viewList() {
     var h = '<div class="bar"><h1>Товары (' + S.products.length + ')</h1><button class="btn" id="add">+ Добавить</button></div>' + flashHtml();
     if (!S.products.length) h += '<div class="card s">Пока нет товаров. Нажмите «+ Добавить».</div>';
+    else h += '<input type="search" id="q" placeholder="Поиск: название, категория, цвет…" autocomplete="off" style="margin-bottom:10px" value="' + esc(S.q || "") + '">';
+    h += '<div id="items">' + itemsHtml() + '</div>';
+    h += FOOT();
+    app.innerHTML = h;
+    wireList();
+  }
+  function itemsHtml() {
+    var q = (S.q || "").trim().toLowerCase(), h = "", n = 0;
     S.products.forEach(function (p, i) {
+      if (q) {
+        var hay = [p.name, p.category, p.compat, p.colorRu, p.colorKz, p.subtitle && p.subtitle.ru, p.subtitle && p.subtitle.kz, p.price, p.sold ? "продан сатылды" : "", p.hidden ? "скрыт" : "", p.kind === "accessory" ? "аксессуар" : "телефон"].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return;
+      }
+      n++;
       var img = (p.images && p.images[0]) ? "../" + p.images[0] : "";
       h += '<div class="card"><div class="row"><div class="thumb" style="background-image:url(\'' + esc(img) + '\')"></div><div class="grow">' +
         '<div class="t">' + esc(p.name) + '</div><div class="s">' + esc((p.subtitle && p.subtitle.ru) || "") + '</div>' +
@@ -563,16 +576,23 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
         '<button class="btn sm" data-edit="' + i + '">Изменить</button>' +
         '<button class="btn sm sec" data-sold="' + i + '">' + (p.sold ? "Вернуть в продажу" : "Отметить проданным") + '</button>' +
         '<button class="btn sm sec" data-hide="' + i + '">' + (p.hidden ? "Показать" : "Скрыть") + '</button>' +
-        '<button class="btn sm sec" data-up="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
-        '<button class="btn sm sec" data-down="' + i + '"' + (i === S.products.length - 1 ? " disabled" : "") + '>↓</button>' +
+        '<button class="btn sm sec" data-up="' + i + '"' + (i === 0 || q ? " disabled" : "") + '>↑</button>' +
+        '<button class="btn sm sec" data-down="' + i + '"' + (i === S.products.length - 1 || q ? " disabled" : "") + '>↓</button>' +
         '<button class="btn sm bad" data-del="' + i + '">Удалить</button></div></div>';
     });
-    h += '<div class="foot"><span>Фото: ' + mb(S.disk) + '</span>' +
+    if (q && !n) h = '<div class="card s">Ничего не найдено.</div>';
+    return h;
+  }
+  function FOOT() {
+    return '<div class="foot"><span>Фото: ' + mb(S.disk) + '</span>' +
       '<a href="?a=backup">Резервная копия (JSON)</a>' +
       '<button id="clean">Удалить неиспользуемые фото</button>' +
       '<a href="../" target="_blank" rel="noopener">Открыть сайт</a>' +
       '<button id="out">Выйти</button></div>';
-    app.innerHTML = h;
+  }
+  function wireList() {
+    var qi = document.getElementById("q");
+    if (qi) qi.oninput = function () { S.q = qi.value; document.getElementById("items").innerHTML = itemsHtml(); };
     document.getElementById("add").onclick = function () { S.editing = blank(); viewForm(); };
     document.getElementById("out").onclick = function () { api("logout", {}).then(function () { S.csrf = ""; boot(); }); };
     document.getElementById("clean").onclick = function () {
