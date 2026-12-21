@@ -8,7 +8,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны</title>
+  <title>NURBOMOBILE — купить iPhone и Samsung | телефоны</title>
   <meta name="description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
   <meta name="keywords" content="nurbostore, nurbo store, nurbo.store, NURBOMOBILE, iPhone, Samsung, телефоны, купить iPhone, iPhone 13, iPhone 13 Pro, смартфоны Казахстан">
   <meta name="robots" content="index, follow">
@@ -28,23 +28,25 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NURBOMOBILE">
-  <meta property="og:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
+  <meta property="og:title" content="NURBOMOBILE — купить iPhone и Samsung | телефоны">
   <meta property="og:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
   <meta property="og:url" content="https://nurbo.store/">
-  <meta property="og:image" content="https://nurbo.store/images/og.jpg">
+  <meta property="og:image" content="https://nurbo.store/og-image.jpg?v=2">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NURBO MOBILE">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
+  <meta name="twitter:title" content="NURBOMOBILE — купить iPhone и Samsung | телефоны">
   <meta name="twitter:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
-  <meta name="twitter:image" content="https://nurbo.store/images/og.jpg">
+  <meta name="twitter:image" content="https://nurbo.store/og-image.jpg?v=2">
   <script type="application/ld+json"><?php echo nm_jsonld($NM_PRODUCTS); ?></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=41">
+  <link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
   <header class="topbar">
@@ -128,9 +130,9 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   </div>
 
   <!-- Сайтты жаңартқанда осы нөмірді (v) 1-ге үлкейтіңіз: браузер жаңа файлдарды алады -->
-  <script>window.SITE_V = "41";</script>
+  <script>window.SITE_V = "42";</script>
   <script>window.__PRODUCTS = <?php echo nm_json_inline($NM_PRODUCTS); ?>;</script>
-  <script src="products.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="products.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

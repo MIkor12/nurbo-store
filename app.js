@@ -4,7 +4,7 @@
   // ---------- Тілдер / Языки ----------
   var I18N = {
     ru: {
-      title: "NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны",
+      title: "NURBOMOBILE — купить iPhone и Samsung | телефоны",
       desc: "NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.",
       h1: "NURBOMOBILE — телефоны iPhone и Samsung",
       search: "iPhone, цвет, ёмкость, цена", searchAria: "Поиск",
@@ -17,7 +17,7 @@
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
-      title: "NURBOMOBILE (nurbo.store) — iPhone, Samsung телефондарын сатып алу",
+      title: "NURBOMOBILE — iPhone, Samsung телефондарын сатып алу",
       desc: "NURBOMOBILE (nurbo store): iPhone және Samsung телефондары — фото, баға, күйі. Себетке салып, тапсырысты WhatsApp арқылы беріңіз.",
       h1: "NURBOMOBILE — iPhone және Samsung телефондары",
       search: "iPhone, түс, ёмкость, баға", searchAria: "Іздеу",
