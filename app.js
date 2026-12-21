@@ -528,6 +528,15 @@
     if (m) m.setAttribute("content", next === "dark" ? "#0f1020" : "#4f46e5");
   };
 
+  // Логотипті / атауды басса — беттің басына көтеріледі
+  function toTop() {
+    if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  var brandEl = $("brandTop");
+  brandEl.addEventListener("click", toTop);
+  brandEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toTop(); } });
+
   render();
   openFromHash();
 
