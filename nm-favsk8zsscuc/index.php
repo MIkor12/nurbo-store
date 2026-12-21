@@ -172,7 +172,9 @@ function build_product($in, $old, $COLORS) {
         $cRu = lc_first($COLORS[$ck][0]); $cKz = lc_first($COLORS[$ck][1]);
     } else { $ck = ''; $cRu = ''; $cKz = ''; }
 
-    $repaired = !empty($in['repaired']);
+    $repair = isset($in['repair']) ? (string)$in['repair'] : (!empty($in['repaired']) ? 'yes' : 'no');
+    if (!in_array($repair, ['yes', 'no', 'none'], true)) { $repair = 'no'; }
+    $repaired = ($repair === 'yes');
     $box      = !empty($in['box']);
     $gifts    = !empty($in['gifts']);
     $giftKz   = $str($in['giftKz'] ?? '', 120);
@@ -193,11 +195,13 @@ function build_product($in, $old, $COLORS) {
         $subRu = array_filter([$compat, $cRu]); $subKz = array_filter([$compat, $cKz]);
         if ($orig) { $specRu[] = 'Оригинал'; $specKz[] = 'Түпнұсқа'; }
         if ($box) { $specRu[] = 'В упаковке'; $specKz[] = 'Қорапта'; }
-        $mem = null; $battery = null; $repaired = false; $gifts = false;
+        $mem = null; $battery = null; $repaired = false; $repair = 'none'; $gifts = false;
     } elseif (true) {
     if ($battery !== null) { $specRu[] = 'Ёмкость ' . $battery . '%'; $specKz[] = 'Ёмкость ' . $battery . '%'; }
-    $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
-    $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
+    if ($repair !== 'none') {
+        $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
+        $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
+    }
     if ($box) { $specRu[] = 'С коробкой'; $specKz[] = 'Қорабымен'; }
     }
 
@@ -218,7 +222,7 @@ function build_product($in, $old, $COLORS) {
         'kind' => $kind, 'compat' => $compat, 'original' => $orig,
         // форманы қайта толтыру үшін шикі өрістер
         'mem' => $mem, 'colorKey' => $ck, 'colorRu' => $cRu, 'colorKz' => $cKz,
-        'battery' => $battery, 'repaired' => $repaired, 'box' => $box,
+        'battery' => $battery, 'repaired' => $repaired, 'repair' => $repair, 'box' => $box,
         'gifts' => $gifts, 'giftKz' => $giftKz, 'giftRu' => $giftRu,
     ];
     if ($gifts && ($giftKz !== '' || $giftRu !== '')) {
@@ -633,6 +637,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     var colorOpts = Object.keys(S.colors).map(function (k) { return '<option value="' + k + '"' + (p.colorKey === k ? " selected" : "") + ">" + esc(S.colors[k][0]) + "</option>"; }).join("") +
       '<option value="other"' + (p.colorKey === "other" ? " selected" : "") + ">Другой цвет…</option>" +
       '<option value=""' + (!p.colorKey ? " selected" : "") + ">Не указывать</option>";
+    var repairVal = p.repair || (p.repaired ? "yes" : "no");
     var memList = [32, 64, 128, 256, 512, 1024];
     if (p.mem && memList.indexOf(+p.mem) < 0) { memList.push(+p.mem); memList.sort(function (a, b) { return a - b; }); }
     var memOpts = '<option value="">—</option>' + memList.map(function (m) { return '<option value="' + m + '"' + (+p.mem === m ? " selected" : "") + ">" + (m >= 1024 && m % 1024 === 0 ? (m / 1024) + " ТБ" : m + " ГБ") + "</option>"; }).join("");
@@ -652,7 +657,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<label class="f"><span>Цвет (по-казахски)</span><input type="text" id="ckz" value="' + esc(p.colorKz) + '"></label></div>' +
       '<div class="two"><label class="f po"><span>Ёмкость, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
       '<label class="f"><span>Цена, ₸</span><input type="number" inputmode="numeric" id="price" placeholder="179000" value="' + esc(p.price) + '"></label></div>' +
-      '<label class="chk po"><input type="checkbox" id="rep"' + (p.repaired ? " checked" : "") + '> Ремонтировался</label>' +
+      '<label class="f po"><span>Ремонт</span><select id="rep">' + [["no", "Не ремонтировался"], ["yes", "Ремонтировался"], ["none", "Не указывать"]].map(function (o) { return '<option value="' + o[0] + '"' + (repairVal === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></label>' +
       '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> ' + (p.kind === "accessory" ? "В упаковке" : "С коробкой") + '</label>' +
       '<label class="chk po"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> Показывать строку «В подарок»</label>' +
       '<div class="po" id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Строка подарка (по-казахски)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
@@ -706,7 +711,7 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     function collect() {
       var cat = $("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value;
       return { id: p.id, kind: p.kind, compat: $("compat").value, original: $("orig").checked, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
-        battery: $("bat").value, price: $("price").value, repaired: $("rep").checked, box: $("box").checked, gifts: $("gifts").checked,
+        battery: $("bat").value, price: $("price").value, repair: $("rep").value, box: $("box").checked, gifts: $("gifts").checked,
         giftKz: $("gkz").value, giftRu: $("gru").value, sold: !!p.sold, hidden: $("hid").checked, images: p.images };
     }
     var ks = document.querySelector(".kindsw");
