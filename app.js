@@ -194,61 +194,161 @@
     lbList = list; lbIdx = i; lb.hidden = false; document.body.classList.add("lock"); showLb();
   }
   function showLb() {
+    if (typeof resetZoom === "function") resetZoom(false);
     lbImg.src = lbList[lbIdx];
     lbCounter.textContent = (lbIdx + 1) + " / " + lbList.length;
   }
   function stepLb(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
-  function closeLb() { lb.hidden = true; if ($("sheet").hidden) document.body.classList.remove("lock"); }
+  function closeLb() { lb.hidden = true; if (typeof resetZoom === "function") resetZoom(false); if ($("sheet").hidden) document.body.classList.remove("lock"); }
   $("lbPrev").onclick = function () { stepLb(-1); };
   $("lbNext").onclick = function () { stepLb(1); };
   $("lbClose").onclick = closeLb;
-  // Саусақпен жоғары/төмен итергенде сурет жабылады, оңға/солға сырғытқанда ауысады
+  // Жест: екі саусақпен жақындату (pinch), үлкейгенде сүйреу, қос түрту; 1x кезінде —
+  // жоғары/төмен итеру (жабу) және оңға/солға сырғыту (ауыстыру)
   var lbStage = lb.querySelector(".lb-stage");
   var lbBars = lb.querySelectorAll(".lb-top, .lb-nav");
-  var tx = null, ty = null, drag = null;
-  function lbReset(animate) {
+  var MAX_ZOOM = 4;
+  var zoom = { s: 1, x: 0, y: 0 };
+  var gest = null;          // { type: "swipe" | "pan" | "pinch", ... }
+  var lastTap = { t: 0, x: 0, y: 0 };
+
+  function applyZoom(animate) {
+    lbImg.style.transition = animate ? "transform .2s ease" : "none";
+    lbImg.style.transform = (zoom.s === 1 && !zoom.x && !zoom.y) ? "" :
+      "translate(" + zoom.x + "px," + zoom.y + "px) scale(" + zoom.s + ")";
+  }
+  function resetZoom(animate) { zoom = { s: 1, x: 0, y: 0 }; applyZoom(animate); }
+  function clampZoom() {
+    var r = lbStage.getBoundingClientRect();
+    var iw = lbImg.naturalWidth || r.width, ih = lbImg.naturalHeight || r.height;
+    var k = Math.min(r.width / iw, r.height / ih);
+    var mx = Math.max(0, (iw * k * zoom.s - r.width) / 2);
+    var my = Math.max(0, (ih * k * zoom.s - r.height) / 2);
+    zoom.x = Math.min(mx, Math.max(-mx, zoom.x));
+    zoom.y = Math.min(my, Math.max(-my, zoom.y));
+  }
+  function stageCenter() {
+    var r = lbStage.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function dist(a, b) { return Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)); }
+  function swipeReset(animate) {
     lbStage.style.transition = animate ? "transform .2s ease" : "none";
     lbStage.style.transform = "";
     lb.style.background = "";
     for (var i = 0; i < lbBars.length; i++) lbBars[i].style.opacity = "";
   }
+  function toggleZoomAt(cx, cy) {
+    if (zoom.s > 1) { resetZoom(true); return; }
+    var c = stageCenter(), ns = 2.5;
+    zoom.s = ns;
+    zoom.x = (cx - c.x) * (1 - ns);
+    zoom.y = (cy - c.y) * (1 - ns);
+    clampZoom(); applyZoom(true);
+  }
+
   lb.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) { tx = null; return; }
-    tx = e.touches[0].clientX; ty = e.touches[0].clientY; drag = null;
-    lbStage.style.transition = "none";
-  }, { passive: true });
-  lb.addEventListener("touchmove", function (e) {
-    if (tx === null) return;
-    var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
-    if (!drag) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      drag = Math.abs(dy) > Math.abs(dx) ? "v" : "h";
+    if (e.touches.length >= 2) {
+      swipeReset(false);
+      var t0 = e.touches[0], t1 = e.touches[1], c = stageCenter();
+      var mx = (t0.clientX + t1.clientX) / 2 - c.x, my = (t0.clientY + t1.clientY) / 2 - c.y;
+      gest = { type: "pinch", d0: dist(t0, t1) || 1, s0: zoom.s, x0: zoom.x, y0: zoom.y, mx0: mx, my0: my };
+      lbImg.style.transition = "none";
+      return;
     }
-    if (drag === "v") {
+    var t = e.touches[0];
+    if (zoom.s > 1) {
+      gest = { type: "pan", sx: t.clientX, sy: t.clientY, x0: zoom.x, y0: zoom.y, moved: false };
+      lbImg.style.transition = "none";
+    } else {
+      gest = { type: "swipe", sx: t.clientX, sy: t.clientY, drag: null };
+      lbStage.style.transition = "none";
+    }
+  }, { passive: true });
+
+  lb.addEventListener("touchmove", function (e) {
+    if (!gest) return;
+    if (gest.type === "pinch" && e.touches.length >= 2) {
       e.preventDefault();
-      var k = Math.min(Math.abs(dy) / 400, 1);
-      lbStage.style.transform = "translateY(" + dy + "px) scale(" + (1 - k * 0.15) + ")";
-      lb.style.background = "rgba(15,16,48," + (1 - k * 0.75) + ")";
-      for (var i = 0; i < lbBars.length; i++) lbBars[i].style.opacity = 1 - k;
+      var t0 = e.touches[0], t1 = e.touches[1], c = stageCenter();
+      var ns = Math.min(MAX_ZOOM, Math.max(0.7, gest.s0 * dist(t0, t1) / gest.d0));
+      var mx = (t0.clientX + t1.clientX) / 2 - c.x, my = (t0.clientY + t1.clientY) / 2 - c.y;
+      // жақындату орталығы саусақтардың астында қалатындай
+      var cxp = (gest.mx0 - gest.x0) / gest.s0, cyp = (gest.my0 - gest.y0) / gest.s0;
+      zoom.s = ns; zoom.x = mx - cxp * ns; zoom.y = my - cyp * ns;
+      applyZoom(false);
+      return;
+    }
+    var t = e.touches[0];
+    if (!t) return;
+    var dx = t.clientX - gest.sx, dy = t.clientY - gest.sy;
+    if (gest.type === "pan") {
+      e.preventDefault();
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) gest.moved = true;
+      zoom.x = gest.x0 + dx; zoom.y = gest.y0 + dy;
+      clampZoom(); applyZoom(false);
+      return;
+    }
+    if (gest.type === "swipe") {
+      if (!gest.drag) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        gest.drag = Math.abs(dy) > Math.abs(dx) ? "v" : "h";
+      }
+      if (gest.drag === "v") {
+        e.preventDefault();
+        var k = Math.min(Math.abs(dy) / 400, 1);
+        lbStage.style.transform = "translateY(" + dy + "px) scale(" + (1 - k * 0.15) + ")";
+        lb.style.background = "rgba(15,16,48," + (1 - k * 0.75) + ")";
+        for (var i = 0; i < lbBars.length; i++) lbBars[i].style.opacity = 1 - k;
+      }
     }
   }, { passive: false });
+
   lb.addEventListener("touchend", function (e) {
-    if (tx === null) return;
-    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    var mode = drag; tx = null; drag = null;
-    if (mode === "v") {
+    if (!gest) return;
+    var g = gest;
+    if (g.type === "pinch") {
+      if (e.touches.length === 1) {
+        // бір саусақ қалса — сүйреуге ауысамыз
+        var rt = e.touches[0];
+        if (zoom.s < 1.05) { resetZoom(true); gest = null; return; }
+        clampZoom(); applyZoom(true);
+        gest = { type: "pan", sx: rt.clientX, sy: rt.clientY, x0: zoom.x, y0: zoom.y, moved: true };
+        return;
+      }
+      if (zoom.s < 1.05) resetZoom(true); else { clampZoom(); applyZoom(true); }
+      gest = null; return;
+    }
+    var t = e.changedTouches[0], dx = t.clientX - g.sx, dy = t.clientY - g.sy;
+    gest = null;
+    if (g.type === "pan") {
+      if (!g.moved) { // қос түрту — кішірейту
+        var now = Date.now();
+        if (now - lastTap.t < 300 && Math.abs(t.clientX - lastTap.x) < 30 && Math.abs(t.clientY - lastTap.y) < 30) {
+          lastTap.t = 0; toggleZoomAt(t.clientX, t.clientY);
+        } else lastTap = { t: now, x: t.clientX, y: t.clientY };
+      }
+      return;
+    }
+    if (g.drag === "v") {
       if (Math.abs(dy) > 90) {
         lbStage.style.transition = "transform .18s ease-in";
         lbStage.style.transform = "translateY(" + (dy < 0 ? "-" : "") + "100vh)";
-        setTimeout(function () { closeLb(); lbReset(false); }, 170);
-      } else {
-        lbReset(true);
-      }
-    } else if (mode === "h" && Math.abs(dx) > 50) {
-      stepLb(dx < 0 ? 1 : -1);
+        setTimeout(function () { closeLb(); swipeReset(false); }, 170);
+      } else swipeReset(true);
+    } else if (g.drag === "h") {
+      if (Math.abs(dx) > 50) stepLb(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { // қос түрту — үлкейту
+      var now2 = Date.now();
+      if (now2 - lastTap.t < 300 && Math.abs(t.clientX - lastTap.x) < 30 && Math.abs(t.clientY - lastTap.y) < 30) {
+        lastTap.t = 0; toggleZoomAt(t.clientX, t.clientY);
+      } else lastTap = { t: now2, x: t.clientX, y: t.clientY };
     }
   });
-  lb.addEventListener("touchcancel", function () { tx = null; drag = null; lbReset(true); });
+  lb.addEventListener("touchcancel", function () {
+    gest = null; swipeReset(true);
+    if (zoom.s < 1.05) resetZoom(true);
+  });
 
   // ---------- Себет ----------
   var sheet = $("sheet");
