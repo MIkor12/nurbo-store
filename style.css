@@ -119,6 +119,7 @@ body.lock { overflow: hidden; }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }
 
 /* Карточка */
+.card[hidden] { display: none; }
 .card {
   display: flex; flex-direction: column;
   border: 1px solid var(--line); border-radius: var(--radius);

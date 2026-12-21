@@ -114,14 +114,35 @@
   });
 
   // ---------- Карточкалар ----------
+  // Карточкалар БІР РЕТ салынады, кейін тек жасырылады/көрсетіледі немесе мәтіні жаңартылады —
+  // сонда суреттер қайта жүктелмейді, жыпылықтау болмайды
+  var gridBuilt = false;
   function renderGrid() {
-    var list = PRODUCTS.filter(function (p) {
+    if (!gridBuilt) { grid.innerHTML = PRODUCTS.map(cardHtml).join(""); gridBuilt = true; }
+    var shown = 0;
+    PRODUCTS.forEach(function (p) {
+      var card = grid.querySelector('.card[data-id="' + p.id + '"]');
+      if (!card) return;
       var okCat = state.category === ALL || p.category === state.category;
       var hay = (p.name + " " + p.subtitle.kz + " " + p.subtitle.ru + " " + p.category).toLowerCase();
-      return okCat && (!state.query || hay.indexOf(state.query) >= 0);
+      var ok = okCat && (!state.query || hay.indexOf(state.query) >= 0);
+      card.hidden = !ok;
+      if (ok) shown++;
     });
-    emptyEl.hidden = list.length > 0;
-    grid.innerHTML = list.map(cardHtml).join("");
+    emptyEl.hidden = shown > 0;
+  }
+  // Тіл ауысқанда тек мәтіндер жаңарады (суреттер тұрған орнында қалады)
+  function refreshCardTexts() {
+    var cards = grid.querySelectorAll(".card");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], p = byId(c.dataset.id);
+      if (!p) continue;
+      c.querySelector(".sub").textContent = L(p.subtitle);
+      c.querySelector(".specs").innerHTML = (L(p.specs) || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+      var note = c.querySelector(".note");
+      if (note) note.textContent = L(p.note);
+      c.querySelector(".price").textContent = p.price ? money(p.price) : T("ask");
+    }
   }
   function addLabel(qty) { return qty ? T("goCart") : T("add"); }
   function cardHtml(p) {
@@ -307,7 +328,7 @@
   nameEl.addEventListener("input", function () { nameEl.parentNode.classList.remove("err"); });
 
   // ---------- Тіл ауыстырғыш RU ⇄ KZ ----------
-  function render() { applyStatic(); renderChips(); renderGrid(); updateUi(); }
+  function render() { applyStatic(); renderChips(); renderGrid(); refreshCardTexts(); updateUi(); }
   $("lang").onclick = function () {
     lang = lang === "ru" ? "kz" : "ru";
     try { localStorage.setItem("nurbo_lang", lang); } catch (e) {}
