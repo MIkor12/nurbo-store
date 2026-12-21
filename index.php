@@ -3,6 +3,40 @@ require __DIR__ . '/catalog.php';
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, must-revalidate');
 $NM_PRODUCTS = nm_public_products(__DIR__);
+
+// Бөлісу сілтемесі: nurbo.store/?p=ID -> preview-де сол телефонның фотосы мен бағасы
+$OG = [
+    'title' => 'NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны',
+    'desc'  => 'NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.',
+    'url'   => 'https://nurbo.store/',
+    'img'   => 'https://nurbo.store/og-image.jpg?v=2',
+    'w'     => 1200, 'h' => 630, 'alt' => 'NURBO MOBILE',
+];
+$reqId = isset($_GET['p']) && is_string($_GET['p']) ? $_GET['p'] : '';
+if ($reqId !== '') {
+    foreach ($NM_PRODUCTS as $sp) {
+        if ($sp['id'] !== $reqId) { continue; }
+        $ttl = $sp['name'] . ($sp['subtitle']['ru'] !== '' ? ', ' . $sp['subtitle']['ru'] : '');
+        $dp = $sp['specs']['ru'];
+        $dp[] = $sp['price'] ? number_format($sp['price'], 0, '', ' ') . ' ₸' : 'Цену уточняйте';
+        $OG['title'] = ($sp['sold'] ? 'Продан: ' : '') . $ttl . ' — NURBOMOBILE';
+        $OG['desc']  = implode(' · ', $dp);
+        $OG['url']   = 'https://nurbo.store/?p=' . rawurlencode($sp['id']);
+        if (!empty($sp['images'][0])) {
+            $rel = ltrim(preg_replace('/\?.*$/', '', (string)$sp['images'][0]), '/');
+            $big = preg_replace('#^(images|uploads)/#', '$1/lg/', $rel);
+            $use = is_file(__DIR__ . '/' . $big) ? $big : $rel;
+            if (preg_match('#^(images|uploads)/[A-Za-z0-9._-]+$#', $use) && is_file(__DIR__ . '/' . $use)) {
+                $OG['img'] = 'https://nurbo.store/' . $use;
+                $dim = @getimagesize(__DIR__ . '/' . $use);
+                if ($dim) { $OG['w'] = (int)$dim[0]; $OG['h'] = (int)$dim[1]; }
+                $OG['alt'] = $ttl;
+            }
+        }
+        break;
+    }
+}
+function nm_h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 ?><!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -28,25 +62,25 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NURBOMOBILE">
-  <meta property="og:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
-  <meta property="og:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
-  <meta property="og:url" content="https://nurbo.store/">
-  <meta property="og:image" content="https://nurbo.store/og-image.jpg?v=2">
+  <meta property="og:title" content="<?php echo nm_h($OG['title']); ?>">
+  <meta property="og:description" content="<?php echo nm_h($OG['desc']); ?>">
+  <meta property="og:url" content="<?php echo nm_h($OG['url']); ?>">
+  <meta property="og:image" content="<?php echo nm_h($OG['img']); ?>">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="NURBO MOBILE">
+  <meta property="og:image:width" content="<?php echo (int)$OG['w']; ?>">
+  <meta property="og:image:height" content="<?php echo (int)$OG['h']; ?>">
+  <meta property="og:image:alt" content="<?php echo nm_h($OG['alt']); ?>">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
-  <meta name="twitter:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
-  <meta name="twitter:image" content="https://nurbo.store/og-image.jpg?v=2">
+  <meta name="twitter:title" content="<?php echo nm_h($OG['title']); ?>">
+  <meta name="twitter:description" content="<?php echo nm_h($OG['desc']); ?>">
+  <meta name="twitter:image" content="<?php echo nm_h($OG['img']); ?>">
   <script type="application/ld+json"><?php echo nm_jsonld($NM_PRODUCTS); ?></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=41">
+  <link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
   <header class="topbar">
@@ -130,9 +164,9 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   </div>
 
   <!-- Сайтты жаңартқанда осы нөмірді (v) 1-ге үлкейтіңіз: браузер жаңа файлдарды алады -->
-  <script>window.SITE_V = "41";</script>
+  <script>window.SITE_V = "42";</script>
   <script>window.__PRODUCTS = <?php echo nm_json_inline($NM_PRODUCTS); ?>;</script>
-  <script src="products.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="products.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>
