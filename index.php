@@ -18,7 +18,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
     (function () {
       var t = null;
       try { t = localStorage.getItem("nurbo_theme"); } catch (e) {}
-      if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      if (t !== "dark" && t !== "light") t = "dark";
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "dark" ? "#0f1020" : "#4f46e5");
     })();
