@@ -44,7 +44,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=40">
+  <link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
   <header class="topbar">
@@ -115,7 +115,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <!-- Корзина -->
   <div class="sheet" id="sheet" hidden>
     <div class="sheet-head">
-      <h2 data-i18n="cartTitle">Корзина</h2>
+      <h2 data-i18n="cartTitle">Ваш товар</h2>
       <button class="icon-btn light" id="cartClose" type="button" data-i18n-aria="close">×</button>
     </div>
     <div class="sheet-items" id="cartItems"></div>
@@ -128,9 +128,9 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   </div>
 
   <!-- Сайтты жаңартқанда осы нөмірді (v) 1-ге үлкейтіңіз: браузер жаңа файлдарды алады -->
-  <script>window.SITE_V = "40";</script>
+  <script>window.SITE_V = "41";</script>
   <script>window.__PRODUCTS = <?php echo nm_json_inline($NM_PRODUCTS); ?>;</script>
-  <script src="products.js?v=40"></script>
-  <script src="app.js?v=40"></script>
+  <script src="products.js?v=41"></script>
+  <script src="app.js?v=41"></script>
 </body>
 </html>
