@@ -26,7 +26,7 @@ if ($reqId !== '') {
             $rel = ltrim(preg_replace('/\?.*$/', '', (string)$sp['images'][0]), '/');
             $big = preg_replace('#^(images|uploads)/#', '$1/lg/', $rel);
             $use = is_file(__DIR__ . '/' . $big) ? $big : $rel;
-            if (preg_match('#^(images|uploads)/[A-Za-z0-9._-]+$#', $use) && is_file(__DIR__ . '/' . $use)) {
+            if (preg_match('#^(images|uploads)/(lg/)?[A-Za-z0-9._-]+$#', $use) && is_file(__DIR__ . '/' . $use)) {
                 $OG['img'] = 'https://nurbo.store/' . $use;
                 $dim = @getimagesize(__DIR__ . '/' . $use);
                 if ($dim) { $OG['w'] = (int)$dim[0]; $OG['h'] = (int)$dim[1]; }
