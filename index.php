@@ -31,15 +31,17 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <meta property="og:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
   <meta property="og:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
   <meta property="og:url" content="https://nurbo.store/">
-  <meta property="og:image" content="https://nurbo.store/images/og.jpg">
+  <meta property="og:image" content="https://nurbo.store/og-image.jpg?v=2">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NURBO MOBILE">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны">
   <meta name="twitter:description" content="NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.">
-  <meta name="twitter:image" content="https://nurbo.store/images/og.jpg">
+  <meta name="twitter:image" content="https://nurbo.store/og-image.jpg?v=2">
   <script type="application/ld+json"><?php echo nm_jsonld($NM_PRODUCTS); ?></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
