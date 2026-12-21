@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Нұсқалар / Варианты</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --brand:#4f46e5; --ink:#111827; --muted:#6b7280; --line:#e5e7f3; --bg:#fff; --soft:#f3f4fb; --card:#fff; }
+    body.dark { --ink:#f3f4f6; --muted:#9ca3af; --line:#2a2d4a; --bg:#0f1020; --soft:#1a1c33; --card:#15172b; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    body { margin:0; font-family:Manrope,system-ui,sans-serif; background:var(--bg); color:var(--ink); padding:16px; transition:.2s; }
+    h1 { font-size:20px; margin:4px 0 16px; }
+    .variant { margin-bottom:28px; }
+    .variant h2 { font-size:15px; margin:0 0 4px; }
+    .variant p { margin:0 0 10px; color:var(--muted); font-size:13.5px; }
+    .phone { border:1px solid var(--line); border-radius:18px; background:var(--card); overflow:visible; position:relative; }
+    button { font:inherit; cursor:pointer; border:0; color:inherit; }
+    .top { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); gap:8px; }
+    .brand { display:flex; align-items:center; gap:8px; min-width:0; }
+    .logo { flex:none; width:34px; height:34px; border-radius:50%; border:2px solid var(--brand); color:var(--brand); display:grid; place-items:center; font-weight:800; font-size:12px; }
+    .name { font-weight:800; letter-spacing:.08em; font-size:13px; white-space:nowrap; }
+    .right { display:flex; align-items:center; gap:6px; }
+    .cart { background:var(--brand); color:#fff; border-radius:999px; padding:8px 12px; font-weight:700; font-size:13px; display:inline-flex; gap:6px; align-items:center; }
+    .badge { background:#fff; color:var(--brand); border-radius:999px; min-width:20px; height:20px; display:inline-grid; place-items:center; font-size:12px; font-weight:800; }
+    .round { width:34px; height:34px; border-radius:50%; background:var(--soft); border:1px solid var(--line); font-weight:800; font-size:11px; display:grid; place-items:center; }
+    .fake-search { margin:10px 12px 12px; padding:11px 14px; border-radius:999px; background:var(--soft); color:var(--muted); font-size:14px; }
+    /* B */
+    .rowB { display:flex; justify-content:space-between; align-items:center; padding:10px 12px 0; }
+    .seg { display:inline-flex; padding:3px; border-radius:999px; background:var(--soft); border:1px solid var(--line); font-weight:700; font-size:12.5px; }
+    .seg span { padding:6px 12px; border-radius:999px; color:var(--muted); }
+    .seg span.on { background:var(--brand); color:#fff; }
+    .seg.theme span { padding:6px 10px; font-size:14px; }
+    /* C */
+    .gear { width:34px; height:34px; border-radius:50%; background:var(--soft); border:1px solid var(--line); font-size:16px; display:grid; place-items:center; }
+    .pop { position:absolute; right:8px; top:52px; z-index:5; width:210px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; box-shadow:0 12px 30px rgba(0,0,0,.18); display:none; }
+    .pop.open { display:block; }
+    .pop label { display:block; font-size:12px; color:var(--muted); margin:0 0 6px; }
+    .pop .seg { display:flex; margin-bottom:12px; }
+    .pop .seg span { flex:1; text-align:center; }
+    .pop .seg:last-child { margin-bottom:0; }
+    .hint { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <h1>Батырмалар нұсқалары</h1>
+  <p class="hint">Әр нұсқада RU/KZ мен ☀/🌙 басып көріңіз. Таңдаған әріпті (A, B немесе C) маған жазыңыз.</p>
+
+  <!-- A -->
+  <div class="variant">
+    <h2>A — Шапкада екі шағын дөңгелек</h2>
+    <p>Ең жинақы: тіл мен тақырып қасындағы дөңгелек батырмалар. Себет батырмасы да кішірейеді.</p>
+    <div class="phone">
+      <div class="top">
+        <div class="brand"><span class="logo">NM</span><span class="name">NURBOMOBILE</span></div>
+        <div class="right">
+          <button class="round lang">RU</button>
+          <button class="round theme">☀</button>
+          <button class="cart">🛒 <span class="badge">0</span></button>
+        </div>
+      </div>
+      <div class="fake-search">iPhone 15, AirPods...</div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="variant">
+    <h2>B — Шапканың астында бір қатар</h2>
+    <p>Сол жақта RU|KZ, оң жақта ☀|🌙. Шапка таза қалады, батырмалар үлкен әрі басуға оңай.</p>
+    <div class="phone">
+      <div class="top">
+        <div class="brand"><span class="logo">NM</span><span class="name">NURBOMOBILE</span></div>
+        <div class="right"><button class="cart">Корзина <span class="badge">0</span></button></div>
+      </div>
+      <div class="rowB">
+        <button class="seg langseg"><span class="on" data-v="ru">RU</span><span data-v="kz">KZ</span></button>
+        <button class="seg theme themeseg"><span class="on" data-v="light">☀</span><span data-v="dark">🌙</span></button>
+      </div>
+      <div class="fake-search">iPhone 15, AirPods...</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="variant">
+    <h2>C — Бір «баптау» батырмасы</h2>
+    <p>Шапкада тек бір ⚙ батырма. Басқанда шағын терезе ашылып, тіл мен тақырыпты таңдайсыз. Ең таза көрініс.</p>
+    <div class="phone">
+      <div class="top">
+        <div class="brand"><span class="logo">NM</span><span class="name">NURBOMOBILE</span></div>
+        <div class="right">
+          <button class="gear" id="gear" aria-label="Settings">⚙</button>
+          <button class="cart">Корзина <span class="badge">0</span></button>
+        </div>
+      </div>
+      <div class="pop" id="pop">
+        <label>Язык / Тіл</label>
+        <button class="seg langseg"><span class="on" data-v="ru">RU</span><span data-v="kz">KZ</span></button>
+        <label>Тема / Тақырып</label>
+        <button class="seg themeseg"><span class="on" data-v="light">☀ День</span><span data-v="dark">🌙 Ночь</span></button>
+      </div>
+      <div class="fake-search">iPhone 15, AirPods...</div>
+    </div>
+  </div>
+
+  <script>
+    var lang = "ru", dark = false;
+    function paint() {
+      document.body.classList.toggle("dark", dark);
+      document.querySelectorAll(".round.lang").forEach(function (b) { b.textContent = lang.toUpperCase(); });
+      document.querySelectorAll(".round.theme").forEach(function (b) { b.textContent = dark ? "🌙" : "☀"; });
+      document.querySelectorAll(".langseg span").forEach(function (s) { s.className = s.dataset.v === lang ? "on" : ""; });
+      document.querySelectorAll(".themeseg span").forEach(function (s) { s.className = (s.dataset.v === "dark") === dark ? "on" : ""; });
+    }
+    document.addEventListener("click", function (e) {
+      if (e.target.closest(".round.lang, .langseg")) { lang = lang === "ru" ? "kz" : "ru"; paint(); }
+      else if (e.target.closest(".round.theme, .themeseg")) { dark = !dark; paint(); }
+      else if (e.target.closest("#gear")) { document.getElementById("pop").classList.toggle("open"); }
+      else if (!e.target.closest("#pop")) { document.getElementById("pop").classList.remove("open"); }
+    });
+    paint();
+  </script>
+</body>
+</html>
