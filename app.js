@@ -12,7 +12,7 @@
       nothing: "Ничего не найдено", cartEmpty: "Корзина пуста",
       total: "Итого",
       send: "Отправить заказ в WhatsApp",
-      add: "В корзину", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
+      add: "В корзину", sold: "Продан", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
       close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
@@ -25,7 +25,7 @@
       nothing: "Ештеңе табылмады", cartEmpty: "Себет бос",
       total: "Барлығы",
       send: "WhatsApp-қа тапсырыс жіберу",
-      add: "Себетке салу", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
+      add: "Себетке салу", sold: "Сатылды", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
       close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
@@ -69,7 +69,12 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   // Галереяда жоғары сапалы нұсқа (images/lg/) ашылады
-  function bigSrc(src) { return src.indexOf("images/") === 0 ? "images/lg/" + src.slice(7) : src; }
+  function bigSrc(src) {
+    src = src.split("?")[0];
+    if (src.indexOf("images/") === 0) return "images/lg/" + src.slice(7);
+    if (src.indexOf("uploads/") === 0) return "uploads/lg/" + src.slice(8);
+    return src;
+  }
   function imagesOf(p) {
     if (p.images && p.images.length) {
       return p.images.map(function (src) { return src + "?v=" + (window.SITE_V || "1"); });
@@ -142,6 +147,7 @@
       var note = c.querySelector(".note");
       if (note) note.textContent = L(p.note);
       c.querySelector(".price").textContent = p.price ? money(p.price) : T("ask");
+      c.classList.toggle("is-sold", !!p.sold);
     }
   }
   var W_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>';
@@ -168,8 +174,8 @@
       '<div class="row">' + W_SHIELD + '<span data-i18n="pWar">' + esc(T("pWar")) + "</span></div>" +
       '<div class="row">' + W_SPARK + '<span data-i18n="pClean">' + esc(T("pClean")) + "</span></div></div>" +
 '<div class="price' + (p.price ? "" : " ask") + '">' + (p.price ? money(p.price) : esc(T("ask"))) + "</div>" +
-      '<button type="button" class="add' + (qty ? " in" : "") + '" data-add="' + esc(p.id) + '">' +
-      esc(addLabel(qty)) + "</button></article>";
+      '<button type="button" class="add' + (qty ? " in" : "") + '" data-add="' + esc(p.id) + '"' + (p.sold ? " disabled" : "") + ">" +
+      esc(p.sold ? T("sold") : addLabel(qty)) + "</button></article>";
   }
 
   grid.addEventListener("click", function (e) {
@@ -366,7 +372,7 @@
   }
   function cartEntries() {
     return Object.keys(state.cart).map(function (id) { return { p: byId(id), q: state.cart[id] }; })
-      .filter(function (x) { return x.p; });
+      .filter(function (x) { return x.p && !x.p.sold; });
   }
   function updateUi() {
     var entries = cartEntries();
@@ -376,8 +382,11 @@
     var btns = grid.querySelectorAll("[data-add]");
     for (var i = 0; i < btns.length; i++) {
       var q = state.cart[btns[i].dataset.add] || 0;
-      btns[i].textContent = addLabel(q);
-      btns[i].classList.toggle("in", !!q);
+      var pr = byId(btns[i].dataset.add);
+      var sold = !!(pr && pr.sold);
+      btns[i].textContent = sold ? T("sold") : addLabel(q);
+      btns[i].disabled = sold;
+      btns[i].classList.toggle("in", !!q && !sold);
     }
     // себет парағы
     var total = entries.reduce(function (s, x) { return s + (x.p.price || 0) * x.q; }, 0);
@@ -446,4 +455,24 @@
   };
 
   render();
+
+  // Тауарларды серверден (админ панелінен) жүктеу; болмаса products.js ішіндегі сақтық тізім қалады
+  (function loadRemote() {
+    if (!window.fetch) return;
+    var done = false;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+    fetch("products.php?t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        clearTimeout(timer);
+        if (done || !d || !Array.isArray(d.products)) return;
+        done = true;
+        PRODUCTS.length = 0;
+        d.products.forEach(function (p) { PRODUCTS.push(p); });
+        gridBuilt = false;
+        render();
+      })
+      .catch(function () {});
+  })();
 })();

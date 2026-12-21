@@ -1,0 +1,66 @@
+{
+  "products": [
+    {
+      "id": "iphone-13-pro-128",
+      "category": "iPhone",
+      "name": "iPhone 13 Pro",
+      "subtitle": {
+        "kz": "128 ГБ, алтын түсті",
+        "ru": "128 ГБ, золотой"
+      },
+      "specs": {
+        "kz": [
+          "Батарея 75%",
+          "Жөнделмеген",
+          "Қорабымен"
+        ],
+        "ru": [
+          "Батарея 75%",
+          "Не ремонтировался",
+          "С коробкой"
+        ]
+      },
+      "note": {
+        "kz": "Сыйлыққа: стекло, чехол, iCloud",
+        "ru": "В подарок: стекло, чехол, iCloud"
+      },
+      "price": null,
+      "images": [
+        "images/13pro-1.jpg",
+        "images/13pro-2.jpg",
+        "images/13pro-3.jpg",
+        "images/13pro-4.jpg"
+      ]
+    },
+    {
+      "id": "iphone-13-256",
+      "category": "iPhone",
+      "name": "iPhone 13",
+      "subtitle": {
+        "kz": "256 ГБ, жасыл",
+        "ru": "256 ГБ, зелёный"
+      },
+      "specs": {
+        "kz": [
+          "Батарея 91%",
+          "Жөнделмеген"
+        ],
+        "ru": [
+          "Батарея 91%",
+          "Не ремонтировался"
+        ]
+      },
+      "note": {
+        "kz": "Сыйлыққа: стекло, чехол, iCloud",
+        "ru": "В подарок: стекло, чехол, iCloud"
+      },
+      "price": 179000,
+      "images": [
+        "images/13-1.jpg",
+        "images/13-2.jpg",
+        "images/13-3.jpg",
+        "images/13-4.jpg"
+      ]
+    }
+  ]
+}

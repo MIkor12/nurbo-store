@@ -246,3 +246,8 @@ body.lock { overflow: hidden; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Сатылған тауар */
+.card.is-sold .gallery { opacity: .55; }
+.card.is-sold .add:disabled { background: #9ca3af; color: #fff; cursor: default; }
+.add:disabled { background: #9ca3af; cursor: default; }

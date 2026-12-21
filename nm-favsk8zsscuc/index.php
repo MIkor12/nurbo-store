@@ -1,0 +1,697 @@
+<?php
+/**
+ * NURBOMOBILE — жабық админ панелі (PHP 7.4+).
+ * Деректер: ../data/products.json (серверде, Git-ке кірмейді)
+ * Суреттер: ../uploads/ және ../uploads/lg/
+ */
+// Алғашқы орнату коды (SHA-256). Кодтың өзі кодта жоқ — тек оның хэші.
+const SETUP_HASH = '9c9894441d59b268c5b07b46222596871cc4a46b235e08b0970aa714f292dfb8';
+
+$ROOT = dirname(__DIR__);
+$DATA = $ROOT . '/data';
+$UP   = $ROOT . '/uploads';
+
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
+
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+      || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+session_name('nmadm');
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => dirname($_SERVER['SCRIPT_NAME']) . '/',
+    'secure'   => $https,
+    'httponly' => true,
+    'samesite' => 'Strict',
+]);
+session_start();
+
+// ---------------------------------------------------------------- көмекші функциялар
+function jout($data, $code = 200) {
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+function fail($msg, $code = 400) { jout(['ok' => false, 'error' => $msg], $code); }
+function ensure_dir($d) { if (!is_dir($d)) { @mkdir($d, 0755, true); } }
+function atomic_write($file, $content) {
+    $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (file_put_contents($tmp, $content, LOCK_EX) === false) { return false; }
+    return @rename($tmp, $file);
+}
+function load_cfg($DATA) {
+    $f = $DATA . '/config.php';
+    if (!is_file($f)) { return null; }
+    $c = include $f;
+    return is_array($c) ? $c : null;
+}
+function client_key() {
+    return sha1(($_SERVER['REMOTE_ADDR'] ?? 'x'));
+}
+function throttle_check($DATA, $bucket, $max = 5, $window = 900) {
+    $f = $DATA . '/attempts.json';
+    $all = is_file($f) ? json_decode((string)file_get_contents($f), true) : [];
+    if (!is_array($all)) { $all = []; }
+    $k = $bucket . ':' . client_key();
+    $now = time();
+    $list = array_values(array_filter($all[$k] ?? [], function ($t) use ($now, $window) { return $t > $now - $window; }));
+    return count($list) < $max;
+}
+function throttle_hit($DATA, $bucket, $window = 900) {
+    ensure_dir($DATA);
+    $f = $DATA . '/attempts.json';
+    $all = is_file($f) ? json_decode((string)file_get_contents($f), true) : [];
+    if (!is_array($all)) { $all = []; }
+    $k = $bucket . ':' . client_key();
+    $now = time();
+    $all[$k] = array_values(array_filter($all[$k] ?? [], function ($t) use ($now, $window) { return $t > $now - $window; }));
+    $all[$k][] = $now;
+    atomic_write($f, json_encode($all));
+}
+function throttle_clear($DATA, $bucket) {
+    $f = $DATA . '/attempts.json';
+    if (!is_file($f)) { return; }
+    $all = json_decode((string)file_get_contents($f), true);
+    if (!is_array($all)) { return; }
+    unset($all[$bucket . ':' . client_key()]);
+    atomic_write($f, json_encode($all));
+}
+function csrf_ok() {
+    $h = $_SERVER['HTTP_X_CSRF'] ?? '';
+    return isset($_SESSION['csrf']) && is_string($h) && hash_equals($_SESSION['csrf'], $h);
+}
+function need_auth() {
+    if (empty($_SESSION['auth'])) { fail('Кіру керек', 401); }
+}
+function need_post() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { fail('POST керек', 405); }
+    if (!csrf_ok()) { fail('Сессия ескірген. Бетті жаңартыңыз.', 403); }
+}
+function read_json_body() {
+    $raw = file_get_contents('php://input');
+    $d = json_decode((string)$raw, true);
+    return is_array($d) ? $d : [];
+}
+function load_products($DATA, $ROOT) {
+    $f = $DATA . '/products.json';
+    if (!is_file($f)) { $f = $ROOT . '/seed.json'; }
+    $d = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+    if (!is_array($d) || !isset($d['products']) || !is_array($d['products'])) { $d = ['products' => []]; }
+    return $d;
+}
+function save_products($DATA, $d) {
+    ensure_dir($DATA);
+    return atomic_write($DATA . '/products.json', json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+}
+function valid_img_path($p) {
+    return is_string($p) && (preg_match('#^uploads/[a-f0-9]{16}\.jpg$#', $p) || preg_match('#^images/(lg/)?[A-Za-z0-9_-]+\.jpg$#', $p));
+}
+function delete_image_files($ROOT, $path) {
+    if (!preg_match('#^uploads/([a-f0-9]{16}\.jpg)$#', (string)$path, $m)) { return; } // images/ папкасын ешқашан өшірмейміз
+    @unlink($ROOT . '/uploads/' . $m[1]);
+    @unlink($ROOT . '/uploads/lg/' . $m[1]);
+}
+function dir_size($dir) {
+    $s = 0;
+    if (!is_dir($dir)) { return 0; }
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $f) { if ($f->isFile()) { $s += $f->getSize(); } }
+    return $s;
+}
+
+// ---------------------------------------------------------------- тауарды дайындау
+$COLORS = [
+    'black'    => ['Чёрный', 'Қара'],
+    'white'    => ['Белый', 'Ақ'],
+    'gold'     => ['Золотой', 'Алтын түсті'],
+    'silver'   => ['Серебристый', 'Күміс түсті'],
+    'graphite' => ['Графитовый', 'Графит'],
+    'blue'     => ['Синий', 'Көк'],
+    'sky'      => ['Небесно-голубой', 'Аспан көк'],
+    'green'    => ['Зелёный', 'Жасыл'],
+    'red'      => ['Красный', 'Қызыл'],
+    'purple'   => ['Фиолетовый', 'Күлгін'],
+    'pink'     => ['Розовый', 'Қызғылт'],
+    'yellow'   => ['Жёлтый', 'Сары'],
+    'titan'    => ['Титановый', 'Титан'],
+];
+function lc_first($s) { return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s); }
+
+function build_product($in, $old, $COLORS) {
+    $str = function ($v, $max) {
+        $v = trim((string)$v);
+        $v = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $v);
+        return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
+    };
+    $name = $str($in['name'] ?? '', 60);
+    $cat  = $str($in['category'] ?? '', 30);
+    if ($name === '') { fail('Телефонның атын жазыңыз'); }
+    if ($cat === '') { fail('Санатты таңдаңыз'); }
+
+    $mem = isset($in['mem']) && $in['mem'] !== '' && $in['mem'] !== null ? (int)$in['mem'] : null;
+    if ($mem !== null && ($mem < 1 || $mem > 4096)) { fail('Жады дұрыс емес'); }
+    $battery = isset($in['battery']) && $in['battery'] !== '' && $in['battery'] !== null ? (int)$in['battery'] : null;
+    if ($battery !== null && ($battery < 1 || $battery > 100)) { fail('Батарея 1–100 аралығында болуы керек'); }
+    $price = isset($in['price']) && $in['price'] !== '' && $in['price'] !== null ? (int)$in['price'] : null;
+    if ($price !== null && ($price < 0 || $price > 100000000)) { fail('Баға дұрыс емес'); }
+
+    $ck = (string)($in['colorKey'] ?? '');
+    if ($ck === 'other') {
+        $cRu = $str($in['colorRu'] ?? '', 40); $cKz = $str($in['colorKz'] ?? '', 40);
+        if ($cRu === '' && $cKz !== '') { $cRu = $cKz; }
+        if ($cKz === '' && $cRu !== '') { $cKz = $cRu; }
+        $cRu = $cRu === '' ? '' : lc_first($cRu); $cKz = $cKz === '' ? '' : lc_first($cKz);
+    } elseif (isset($COLORS[$ck])) {
+        $cRu = lc_first($COLORS[$ck][0]); $cKz = lc_first($COLORS[$ck][1]);
+    } else { $ck = ''; $cRu = ''; $cKz = ''; }
+
+    $repaired = !empty($in['repaired']);
+    $box      = !empty($in['box']);
+    $gifts    = !empty($in['gifts']);
+    $giftKz   = $str($in['giftKz'] ?? '', 120);
+    $giftRu   = $str($in['giftRu'] ?? '', 120);
+
+    $imgs = [];
+    foreach ((array)($in['images'] ?? []) as $p) {
+        if (!valid_img_path($p)) { fail('Сурет жолы дұрыс емес'); }
+        $imgs[] = $p;
+    }
+    if (count($imgs) > 12) { fail('Бір телефонға ең көбі 12 сурет'); }
+
+    $subRu = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cRu]);
+    $subKz = array_filter([$mem !== null ? $mem . ' ГБ' : '', $cKz]);
+    $specRu = []; $specKz = [];
+    if ($battery !== null) { $specRu[] = 'Батарея ' . $battery . '%'; $specKz[] = 'Батарея ' . $battery . '%'; }
+    $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
+    $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
+    if ($box) { $specRu[] = 'С коробкой'; $specKz[] = 'Қорабымен'; }
+
+    $id = $old['id'] ?? (preg_replace('/[^a-z0-9]+/', '-', strtolower(@iconv('UTF-8', 'ASCII//TRANSLIT', $name) ?: 'phone')) . '-' . bin2hex(random_bytes(3)));
+    $id = trim($id, '-');
+    if ($id === '' || $id[0] === '-') { $id = 'phone-' . bin2hex(random_bytes(3)); }
+
+    $p = [
+        'id'       => $id,
+        'category' => $cat,
+        'name'     => $name,
+        'subtitle' => ['kz' => implode(', ', $subKz), 'ru' => implode(', ', $subRu)],
+        'specs'    => ['kz' => $specKz, 'ru' => $specRu],
+        'price'    => $price,
+        'images'   => $imgs,
+        'sold'     => !empty($in['sold']),
+        'hidden'   => !empty($in['hidden']),
+        // форманы қайта толтыру үшін шикі өрістер
+        'mem' => $mem, 'colorKey' => $ck, 'colorRu' => $cRu, 'colorKz' => $cKz,
+        'battery' => $battery, 'repaired' => $repaired, 'box' => $box,
+        'gifts' => $gifts, 'giftKz' => $giftKz, 'giftRu' => $giftRu,
+    ];
+    if ($gifts && ($giftKz !== '' || $giftRu !== '')) {
+        $p['note'] = ['kz' => $giftKz !== '' ? $giftKz : $giftRu, 'ru' => $giftRu !== '' ? $giftRu : $giftKz];
+    }
+    return $p;
+}
+
+// ---------------------------------------------------------------- сурет өңдеу (GD)
+function save_variant($im, $maxW, $path, $q) {
+    $sw = imagesx($im); $sh = imagesy($im);
+    if ($sw > $maxW) {
+        $nh = (int)round($sh * $maxW / $sw);
+        $dst = imagecreatetruecolor($maxW, $nh);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $im, 0, 0, 0, 0, $maxW, $nh, $sw, $sh);
+    } else {
+        $dst = imagecreatetruecolor($sw, $sh);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopy($dst, $im, 0, 0, 0, 0, $sw, $sh);
+    }
+    imageinterlace($dst, true);
+    $ok = imagejpeg($dst, $path, $q);
+    imagedestroy($dst);
+    return $ok;
+}
+function process_upload($tmp, $UP) {
+    if (!function_exists('imagecreatefromstring')) { fail('Серверде GD кітапханасы жоқ'); }
+    $info = @getimagesize($tmp);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) { fail('Тек JPG, PNG немесе WEBP сурет жүктеңіз'); }
+    if ($info[0] < 100 || $info[1] < 100) { fail('Сурет тым кішкентай'); }
+    if ($info[0] * $info[1] > 30000000) { fail('Сурет тым үлкен (30 мегапиксельден аспасын)'); }
+    $im = @imagecreatefromstring((string)file_get_contents($tmp));
+    if (!$im) { fail('Суретті оқу мүмкін болмады'); }
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $ex = @exif_read_data($tmp);
+        $o = $ex['Orientation'] ?? 1;
+        $deg = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($deg !== 0) { $r = imagerotate($im, $deg, 0); if ($r) { imagedestroy($im); $im = $r; } }
+    }
+    ensure_dir($UP); ensure_dir($UP . '/lg');
+    $name = bin2hex(random_bytes(8)) . '.jpg';
+    $ok1 = save_variant($im, 800, $UP . '/' . $name, 80);
+    $ok2 = save_variant($im, 1080, $UP . '/lg/' . $name, 82);
+    imagedestroy($im);
+    if (!$ok1 || !$ok2) { @unlink($UP . '/' . $name); @unlink($UP . '/lg/' . $name); fail('Суретті сақтау мүмкін болмады (папкаға жазу рұқсаты жоқ па?)', 500); }
+    return 'uploads/' . $name;
+}
+
+// ---------------------------------------------------------------- маршрутизация
+$a = $_GET['a'] ?? '';
+$cfg = load_cfg($DATA);
+
+if ($a === 'state') {
+    if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(16)); }
+    $mode = $cfg === null ? 'setup' : (empty($_SESSION['auth']) ? 'login' : 'app');
+    jout(['mode' => $mode, 'csrf' => $_SESSION['csrf'], 'colors' => $COLORS]);
+}
+
+if ($a === 'setup') {
+    need_post();
+    if ($cfg !== null) { fail('Орнатылып қойған', 403); }
+    if (!throttle_check($DATA, 'setup')) { fail('Тым көп әрекет. 15 минуттан кейін қайталаңыз.', 429); }
+    $b = read_json_body();
+    $code = strtoupper(trim((string)($b['code'] ?? '')));
+    $pw = (string)($b['password'] ?? '');
+    if (!hash_equals(SETUP_HASH, hash('sha256', $code))) { throttle_hit($DATA, 'setup'); fail('Орнату коды дұрыс емес', 403); }
+    if (strlen($pw) < 10) { fail('Құпиясөз кемінде 10 таңба болсын'); }
+    ensure_dir($DATA);
+    $php = "<?php\nreturn " . var_export(['hash' => password_hash($pw, PASSWORD_DEFAULT)], true) . ";\n";
+    if (!atomic_write($DATA . '/config.php', $php)) { fail('data/ папкасына жазу мүмкін емес', 500); }
+    @file_put_contents($DATA . '/index.html', '');
+    @file_put_contents($DATA . '/.htaccess', "Require all denied\nDeny from all\n");
+    throttle_clear($DATA, 'setup');
+    session_regenerate_id(true);
+    $_SESSION['auth'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    jout(['ok' => true, 'csrf' => $_SESSION['csrf']]);
+}
+
+if ($a === 'login') {
+    need_post();
+    if ($cfg === null) { fail('Алдымен орнатыңыз', 403); }
+    if (!throttle_check($DATA, 'login')) { fail('Тым көп қате әрекет. 15 минуттан кейін қайталаңыз.', 429); }
+    $b = read_json_body();
+    if (!password_verify((string)($b['password'] ?? ''), $cfg['hash'])) {
+        throttle_hit($DATA, 'login');
+        usleep(400000);
+        fail('Құпиясөз дұрыс емес', 403);
+    }
+    throttle_clear($DATA, 'login');
+    session_regenerate_id(true);
+    $_SESSION['auth'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    jout(['ok' => true, 'csrf' => $_SESSION['csrf']]);
+}
+
+if ($a === 'logout') {
+    need_post();
+    $_SESSION = [];
+    session_destroy();
+    jout(['ok' => true]);
+}
+
+if ($a === 'list') {
+    need_auth();
+    $d = load_products($DATA, $ROOT);
+    jout(['ok' => true, 'products' => $d['products'], 'disk' => dir_size($UP)]);
+}
+
+if ($a === 'save') {
+    need_auth(); need_post();
+    $b = read_json_body();
+    $d = load_products($DATA, $ROOT);
+    $in = $b['product'] ?? [];
+    $id = isset($in['id']) ? (string)$in['id'] : '';
+    $idx = null;
+    foreach ($d['products'] as $i => $p) { if ($id !== '' && $p['id'] === $id) { $idx = $i; } }
+    $old = $idx !== null ? $d['products'][$idx] : [];
+    $np = build_product($in, $old, $COLORS);
+    if ($idx === null) {
+        array_unshift($d['products'], $np);            // жаңа телефон тізімнің басына
+    } else {
+        $d['products'][$idx] = $np;
+        foreach ((array)($old['images'] ?? []) as $oi) {  // алынып тасталған суреттерді өшіреміз
+            if (!in_array($oi, $np['images'], true)) { delete_image_files($ROOT, $oi); }
+        }
+    }
+    if (!save_products($DATA, $d)) { fail('Сақтау мүмкін болмады (data/ папкасына жазу рұқсаты жоқ па?)', 500); }
+    jout(['ok' => true, 'product' => $np]);
+}
+
+if ($a === 'delete') {
+    need_auth(); need_post();
+    $b = read_json_body();
+    $id = (string)($b['id'] ?? '');
+    $d = load_products($DATA, $ROOT);
+    $keep = [];
+    foreach ($d['products'] as $p) {
+        if ($p['id'] === $id) { foreach ((array)($p['images'] ?? []) as $im) { delete_image_files($ROOT, $im); } }
+        else { $keep[] = $p; }
+    }
+    $d['products'] = $keep;
+    if (!save_products($DATA, $d)) { fail('Сақтау мүмкін болмады', 500); }
+    jout(['ok' => true]);
+}
+
+if ($a === 'move') {
+    need_auth(); need_post();
+    $b = read_json_body();
+    $id = (string)($b['id'] ?? ''); $dir = (int)($b['dir'] ?? 0) < 0 ? -1 : 1;
+    $d = load_products($DATA, $ROOT);
+    $ps = $d['products'];
+    foreach ($ps as $i => $p) {
+        if ($p['id'] === $id) {
+            $j = $i + $dir;
+            if ($j >= 0 && $j < count($ps)) { $t = $ps[$i]; $ps[$i] = $ps[$j]; $ps[$j] = $t; }
+            break;
+        }
+    }
+    $d['products'] = array_values($ps);
+    if (!save_products($DATA, $d)) { fail('Сақтау мүмкін болмады', 500); }
+    jout(['ok' => true]);
+}
+
+if ($a === 'toggle') {
+    need_auth(); need_post();
+    $b = read_json_body();
+    $id = (string)($b['id'] ?? ''); $field = (string)($b['field'] ?? '');
+    if (!in_array($field, ['sold', 'hidden'], true)) { fail('Қате өріс'); }
+    $d = load_products($DATA, $ROOT);
+    foreach ($d['products'] as $i => $p) {
+        if ($p['id'] === $id) { $d['products'][$i][$field] = empty($p[$field]); }
+    }
+    if (!save_products($DATA, $d)) { fail('Сақтау мүмкін болмады', 500); }
+    jout(['ok' => true]);
+}
+
+if ($a === 'upload') {
+    need_auth(); need_post();
+    if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+        $err = $_FILES['file']['error'] ?? -1;
+        fail($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE ? 'Файл серверге тым үлкен' : 'Жүктеу сәтсіз болды');
+    }
+    if ($_FILES['file']['size'] > 15 * 1024 * 1024) { fail('Файл 15 МБ-тан аспасын'); }
+    $path = process_upload($_FILES['file']['tmp_name'], $UP);
+    jout(['ok' => true, 'path' => $path]);
+}
+
+if ($a === 'cleanup') {
+    need_auth(); need_post();
+    $d = load_products($DATA, $ROOT);
+    $used = [];
+    foreach ($d['products'] as $p) { foreach ((array)($p['images'] ?? []) as $im) { $used[basename($im)] = true; } }
+    $n = 0;
+    foreach ((array)glob($UP . '/*.jpg') as $f) {
+        if (!isset($used[basename($f)]) && preg_match('/^[a-f0-9]{16}\.jpg$/', basename($f))) {
+            @unlink($f); @unlink($UP . '/lg/' . basename($f)); $n++;
+        }
+    }
+    jout(['ok' => true, 'removed' => $n, 'disk' => dir_size($UP)]);
+}
+
+if ($a === 'backup') {
+    need_auth();
+    $d = load_products($DATA, $ROOT);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="products-' . date('Y-m-d') . '.json"');
+    echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit;
+}
+
+// ---------------------------------------------------------------- HTML қабық
+header('Content-Type: text/html; charset=utf-8');
+?><!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Панель</title>
+<link rel="icon" href="../favicon.ico">
+<style>
+:root{--brand:#4f46e5;--brand-dark:#4338ca;--ink:#111827;--muted:#6b7280;--line:#e5e7f3;--bg:#fff;--soft:#f3f4fb;--ok:#15803d;--bad:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.bar h1{font-size:20px;margin:0}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--brand);color:#fff}
+.btn:active{background:var(--brand-dark)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:#fff;color:var(--bad);border:1px solid #f3c1c1}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:12px}
+.thumb{flex:none;width:72px;height:72px;border-radius:12px;background:var(--soft) center/cover no-repeat}
+.grow{flex:1;min-width:0}
+.t{font-weight:800}.s{color:var(--muted);font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-right:4px}
+.b-sold{background:#fee2e2;color:#991b1b}.b-hid{background:#e5e7eb;color:#374151}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:16px}
+.chk input{width:22px;height:22px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ph{position:relative;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .c{position:absolute;left:5px;top:5px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.ph .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.45)}
+.ph .ctl button{flex:1;border:0;background:transparent;color:#fff;padding:7px 0;font-size:16px}
+.msg{padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px}
+.msg.err{background:#fee2e2;color:#991b1b}.msg.ok{background:#dcfce7;color:#166534}
+.foot{color:var(--muted);font-size:13px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.foot a,.foot button{color:var(--brand);background:none;border:0;padding:0;text-decoration:underline;font-size:13px}
+.center{max-width:380px;margin:12vh auto 0}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--soft) 30%);padding:16px 0 10px}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--brand);width:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p style="color:#6b7280">Жүктелуде…</p></div>
+<script>
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  var S = { csrf: "", colors: {}, products: [], disk: 0, editing: null, flash: null, busy: false };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function mb(n) { return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " МБ"; }
+  function api(action, body, isForm) {
+    var opt = { method: body === undefined ? "GET" : "POST", credentials: "same-origin", headers: { "X-CSRF": S.csrf } };
+    if (body !== undefined) {
+      if (isForm) opt.body = body; else { opt.body = JSON.stringify(body); opt.headers["Content-Type"] = "application/json"; }
+    }
+    return fetch("?a=" + action, opt).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "Сервер жауабы дұрыс емес (PHP қатесі болуы мүмкін)" }; }).then(function (j) { j._status = r.status; return j; });
+    });
+  }
+  function flash(type, text) { S.flash = { type: type, text: text }; }
+  function flashHtml() { if (!S.flash) return ""; var f = S.flash; S.flash = null; return '<div class="msg ' + f.type + '">' + esc(f.text) + "</div>"; }
+
+  function boot() {
+    api("state").then(function (st) {
+      S.csrf = st.csrf; S.colors = st.colors || {};
+      if (st.mode === "setup") return viewSetup();
+      if (st.mode === "login") return viewLogin();
+      loadList();
+    });
+  }
+
+  // ---------- кіру / орнату
+  function viewSetup() {
+    app.innerHTML = '<div class="center card"><h1 style="margin-top:0">Алғашқы орнату</h1>' + flashHtml() +
+      '<p class="s">Орнату кодын енгізіп, өзіңіздің құпиясөзіңізді ойлап табыңыз (кемінде 10 таңба).</p>' +
+      '<label class="f"><span>Орнату коды</span><input type="text" id="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
+      '<label class="f"><span>Жаңа құпиясөз</span><input type="password" id="pw" autocomplete="new-password"></label>' +
+      '<button class="btn" style="width:100%" id="go">Орнату</button></div>';
+    document.getElementById("go").onclick = function () {
+      api("setup", { code: document.getElementById("code").value, password: document.getElementById("pw").value }).then(function (j) {
+        if (j.ok) { S.csrf = j.csrf; loadList(); } else { flash("err", j.error || "Қате"); viewSetup(); }
+      });
+    };
+  }
+  function viewLogin() {
+    app.innerHTML = '<div class="center card"><h1 style="margin-top:0">Кіру</h1>' + flashHtml() +
+      '<label class="f"><span>Құпиясөз</span><input type="password" id="pw" autocomplete="current-password"></label>' +
+      '<button class="btn" style="width:100%" id="go">Кіру</button></div>';
+    var pw = document.getElementById("pw"); pw.focus();
+    function go() {
+      api("login", { password: pw.value }).then(function (j) {
+        if (j.ok) { S.csrf = j.csrf; loadList(); } else { flash("err", j.error || "Қате"); viewLogin(); }
+      });
+    }
+    document.getElementById("go").onclick = go;
+    pw.onkeydown = function (e) { if (e.key === "Enter") go(); };
+  }
+
+  // ---------- тізім
+  function loadList() {
+    api("list").then(function (j) {
+      if (j._status === 401) { return viewLogin(); }
+      if (!j.ok) { flash("err", j.error || "Тізім жүктелмеді"); }
+      S.products = j.products || []; S.disk = j.disk || 0; viewList();
+    });
+  }
+  function viewList() {
+    var h = '<div class="bar"><h1>Телефондар (' + S.products.length + ')</h1><button class="btn" id="add">+ Қосу</button></div>' + flashHtml();
+    if (!S.products.length) h += '<div class="card s">Әзірге телефон жоқ. «+ Қосу» батырмасын басыңыз.</div>';
+    S.products.forEach(function (p, i) {
+      var img = (p.images && p.images[0]) ? "../" + p.images[0] : "";
+      h += '<div class="card"><div class="row"><div class="thumb" style="background-image:url(\'' + esc(img) + '\')"></div><div class="grow">' +
+        '<div class="t">' + esc(p.name) + '</div><div class="s">' + esc((p.subtitle && p.subtitle.ru) || "") + '</div>' +
+        '<div class="s">' + (p.price ? esc(String(p.price).replace(/\B(?=(\d{3})+(?!\d))/g, " ")) + " ₸" : "баға сұралады") + '</div>' +
+        '<div style="margin-top:4px">' + (p.sold ? '<span class="badge b-sold">Сатылды</span>' : "") + (p.hidden ? '<span class="badge b-hid">Жасырын</span>' : "") + '</div></div></div>' +
+        '<div class="acts">' +
+        '<button class="btn sm" data-edit="' + i + '">Өңдеу</button>' +
+        '<button class="btn sm sec" data-sold="' + i + '">' + (p.sold ? "Сатылды ✓ қайтару" : "Сатылды деп белгілеу") + '</button>' +
+        '<button class="btn sm sec" data-hide="' + i + '">' + (p.hidden ? "Көрсету" : "Жасыру") + '</button>' +
+        '<button class="btn sm sec" data-up="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+        '<button class="btn sm sec" data-down="' + i + '"' + (i === S.products.length - 1 ? " disabled" : "") + '>↓</button>' +
+        '<button class="btn sm bad" data-del="' + i + '">Жою</button></div></div>';
+    });
+    h += '<div class="foot"><span>Суреттер: ' + mb(S.disk) + '</span>' +
+      '<a href="?a=backup">Резервтік көшірме (JSON)</a>' +
+      '<button id="clean">Керексіз суреттерді тазалау</button>' +
+      '<a href="../" target="_blank" rel="noopener">Сайтты ашу</a>' +
+      '<button id="out">Шығу</button></div>';
+    app.innerHTML = h;
+    document.getElementById("add").onclick = function () { S.editing = blank(); viewForm(); };
+    document.getElementById("out").onclick = function () { api("logout", {}).then(function () { S.csrf = ""; boot(); }); };
+    document.getElementById("clean").onclick = function () {
+      api("cleanup", {}).then(function (j) { flash(j.ok ? "ok" : "err", j.ok ? "Өшірілді: " + j.removed + " сурет" : j.error); loadList(); });
+    };
+    app.onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var ds = b.dataset, p;
+      if (ds.edit !== undefined) { S.editing = JSON.parse(JSON.stringify(S.products[+ds.edit])); viewForm(); }
+      else if (ds.sold !== undefined) act("toggle", { id: S.products[+ds.sold].id, field: "sold" });
+      else if (ds.hide !== undefined) act("toggle", { id: S.products[+ds.hide].id, field: "hidden" });
+      else if (ds.up !== undefined) act("move", { id: S.products[+ds.up].id, dir: -1 });
+      else if (ds.down !== undefined) act("move", { id: S.products[+ds.down].id, dir: 1 });
+      else if (ds.del !== undefined) {
+        p = S.products[+ds.del];
+        if (confirm("«" + p.name + "» телефонын және оның суреттерін жою керек пе?")) act("delete", { id: p.id });
+      }
+    };
+  }
+  function act(action, body) {
+    api(action, body).then(function (j) { if (!j.ok) flash("err", j.error || "Қате"); loadList(); });
+  }
+
+  // ---------- форма
+  function blank() {
+    return { id: "", category: "iPhone", name: "", mem: "", colorKey: "black", colorRu: "", colorKz: "", battery: "", repaired: false, box: false,
+      gifts: true, giftKz: "Сыйлыққа: стекло, чехол, iCloud", giftRu: "В подарок: стекло, чехол, iCloud", price: "", images: [], sold: false, hidden: false };
+  }
+  function cats() {
+    var c = ["iPhone", "Samsung", "Xiaomi", "Басқа"];
+    S.products.forEach(function (p) { if (c.indexOf(p.category) < 0) c.push(p.category); });
+    return c;
+  }
+  function viewForm() {
+    var p = S.editing, isNew = !p.id;
+    var colorOpts = Object.keys(S.colors).map(function (k) { return '<option value="' + k + '"' + (p.colorKey === k ? " selected" : "") + ">" + esc(S.colors[k][1] + " / " + S.colors[k][0]) + "</option>"; }).join("") +
+      '<option value="other"' + (p.colorKey === "other" ? " selected" : "") + ">Басқа түс…</option>" +
+      '<option value=""' + (!p.colorKey ? " selected" : "") + ">Көрсетпеу</option>";
+    var catOpts = cats().map(function (c) { return '<option' + (p.category === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + '<option value="__new">Жаңа санат…</option>';
+    app.innerHTML = '<div class="bar"><h1>' + (isNew ? "Жаңа телефон" : "Өңдеу") + '</h1><button class="btn sec sm" id="back">← Артқа</button></div>' + flashHtml() +
+      '<div class="card">' +
+      '<label class="f"><span>Атауы</span><input type="text" id="name" maxlength="60" placeholder="iPhone 13 Pro" value="' + esc(p.name) + '"></label>' +
+      '<div class="two"><label class="f"><span>Санат</span><select id="cat">' + catOpts + '</select></label>' +
+      '<label class="f"><span>Жады, ГБ</span><input type="number" inputmode="numeric" id="mem" placeholder="128" value="' + esc(p.mem) + '"></label></div>' +
+      '<input type="text" id="catnew" placeholder="Жаңа санаттың аты" style="display:none;margin:-4px 0 12px">' +
+      '<label class="f"><span>Түсі</span><select id="color">' + colorOpts + '</select></label>' +
+      '<div class="two" id="colorOther" style="display:' + (p.colorKey === "other" ? "grid" : "none") + '">' +
+      '<label class="f"><span>Түсі (орысша)</span><input type="text" id="cru" value="' + esc(p.colorRu) + '"></label>' +
+      '<label class="f"><span>Түсі (қазақша)</span><input type="text" id="ckz" value="' + esc(p.colorKz) + '"></label></div>' +
+      '<div class="two"><label class="f"><span>Батарея, %</span><input type="number" inputmode="numeric" id="bat" placeholder="91" value="' + esc(p.battery) + '"></label>' +
+      '<label class="f"><span>Баға, ₸</span><input type="number" inputmode="numeric" id="price" placeholder="179000" value="' + esc(p.price) + '"></label></div>' +
+      '<label class="chk"><input type="checkbox" id="rep"' + (p.repaired ? " checked" : "") + '> Жөнделген (ремонтировался)</label>' +
+      '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> Қорабымен</label>' +
+      '<label class="chk"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> «Сыйлыққа» жолын көрсету</label>' +
+      '<div id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Сыйлық жолы (қазақша)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
+      '<label class="f"><span>Сыйлық жолы (орысша)</span><input type="text" id="gru" value="' + esc(p.giftRu) + '"></label></div>' +
+      '<label class="chk"><input type="checkbox" id="sold"' + (p.sold ? " checked" : "") + '> Сатылды</label>' +
+      '<label class="chk"><input type="checkbox" id="hid"' + (p.hidden ? " checked" : "") + '> Сайтта жасыру</label>' +
+      '</div>' +
+      '<div class="card"><div class="t" style="margin-bottom:8px">Суреттер <span class="s">(біріншісі — басты сурет)</span></div><div class="photos" id="photos"></div>' +
+      '<div class="prog" id="prog" style="display:none"><i></i></div>' +
+      '<input type="file" id="file" accept="image/*" multiple style="display:none">' +
+      '<button class="btn sec" id="pick" style="width:100%">+ Сурет қосу</button></div>' +
+      '<div class="sticky"><button class="btn" id="save" style="width:100%;padding:15px">Сақтау</button></div>';
+
+    var $ = function (id) { return document.getElementById(id); };
+    function drawPhotos() {
+      $("photos").innerHTML = p.images.map(function (src, i) {
+        return '<div class="ph"><img src="../' + esc(src) + '" alt="">' + (i === 0 ? '<span class="c">Басты</span>' : "") +
+          '<div class="ctl"><button data-l="' + i + '" ' + (i === 0 ? "disabled" : "") + '>‹</button><button data-x="' + i + '">✕</button><button data-r="' + i + '" ' + (i === p.images.length - 1 ? "disabled" : "") + '>›</button></div></div>';
+      }).join("");
+    }
+    drawPhotos();
+    $("photos").onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return; var d = b.dataset, i;
+      if (d.x !== undefined) { p.images.splice(+d.x, 1); }
+      else if (d.l !== undefined) { i = +d.l; if (i > 0) { var t = p.images[i]; p.images[i] = p.images[i - 1]; p.images[i - 1] = t; } }
+      else if (d.r !== undefined) { i = +d.r; if (i < p.images.length - 1) { var t2 = p.images[i]; p.images[i] = p.images[i + 1]; p.images[i + 1] = t2; } }
+      drawPhotos();
+    };
+    $("cat").onchange = function () { $("catnew").style.display = this.value === "__new" ? "block" : "none"; };
+    $("color").onchange = function () { $("colorOther").style.display = this.value === "other" ? "grid" : "none"; };
+    $("gifts").onchange = function () { $("giftBox").style.display = this.checked ? "block" : "none"; };
+    $("back").onclick = function () { S.editing = null; loadList(); };
+    $("pick").onclick = function () { $("file").click(); };
+    $("file").onchange = function () {
+      var files = Array.prototype.slice.call(this.files); this.value = "";
+      if (!files.length) return;
+      var room = 12 - p.images.length; files = files.slice(0, Math.max(0, room));
+      var done = 0, prog = $("prog"); prog.style.display = "block"; prog.firstChild.style.width = "0";
+      $("pick").disabled = true; $("save").disabled = true;
+      (function next() {
+        if (done >= files.length) { prog.style.display = "none"; $("pick").disabled = false; $("save").disabled = false; drawPhotos(); return; }
+        shrink(files[done]).then(function (blob) {
+          var fd = new FormData(); fd.append("file", blob, "photo.jpg");
+          return api("upload", fd, true);
+        }).then(function (j) {
+          if (j.ok) { p.images.push(j.path); drawPhotos(); } else { alert((files[done].name || "сурет") + ": " + (j.error || "қате")); }
+        }).catch(function () { alert("Жүктеу кезінде қате шықты"); }).then(function () {
+          done++; prog.firstChild.style.width = Math.round(done / files.length * 100) + "%"; next();
+        });
+      })();
+    };
+    $("save").onclick = function () {
+      var cat = $("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value;
+      var out = { id: p.id, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
+        battery: $("bat").value, price: $("price").value, repaired: $("rep").checked, box: $("box").checked, gifts: $("gifts").checked,
+        giftKz: $("gkz").value, giftRu: $("gru").value, sold: $("sold").checked, hidden: $("hid").checked, images: p.images };
+      $("save").disabled = true;
+      api("save", { product: out }).then(function (j) {
+        if (j.ok) { flash("ok", "Сақталды ✓"); S.editing = null; loadList(); }
+        else { $("save").disabled = false; flash("err", j.error || "Қате"); var m = document.querySelector(".msg"); if (m) m.remove(); app.insertAdjacentHTML("afterbegin", flashHtml()); window.scrollTo(0, 0); }
+      });
+    };
+  }
+
+  // ---------- суретті жүктер алдында браузерде кішірейту
+  function shrink(file) {
+    return new Promise(function (resolve) {
+      if (!window.createImageBitmap || !file.type || file.type.indexOf("image/") !== 0) return resolve(file);
+      var mk = createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(file); });
+      mk.then(function (bmp) {
+        var max = 1600, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        var c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.86);
+      }).catch(function () { resolve(file); });
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
