@@ -7,7 +7,7 @@
       title: "NURBOMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны",
       desc: "NURBOMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.",
       h1: "NURBOMOBILE — телефоны iPhone и Samsung",
-      search: "iPhone 15, AirPods...", searchAria: "Поиск",
+      search: "iPhone, цвет, ёмкость, цена", searchAria: "Поиск",
       all: "Все", cart: "Корзина", cartTitle: "Корзина", openCart: "Открыть корзину",
       nothing: "Ничего не найдено", cartEmpty: "Корзина пуста",
       total: "Итого",
@@ -20,7 +20,7 @@
       title: "NURBOMOBILE (nurbo.store) — iPhone, Samsung телефондарын сатып алу",
       desc: "NURBOMOBILE (nurbo store): iPhone және Samsung телефондары — фото, баға, күйі. Себетке салып, тапсырысты WhatsApp арқылы беріңіз.",
       h1: "NURBOMOBILE — iPhone және Samsung телефондары",
-      search: "iPhone 15, AirPods...", searchAria: "Іздеу",
+      search: "iPhone, түс, ёмкость, баға", searchAria: "Іздеу",
       all: "Барлығы", cart: "Себет", cartTitle: "Себет", openCart: "Себетті ашу",
       nothing: "Ештеңе табылмады", cartEmpty: "Себет бос",
       total: "Барлығы",
@@ -124,13 +124,27 @@
     renderChips(); renderGrid();
   });
   searchEl.addEventListener("input", function () {
-    state.query = searchEl.value.trim().toLowerCase();
+    state.query = normSearch(searchEl.value);
     renderGrid();
   });
 
   // ---------- Карточкалар ----------
   // Карточкалар БІР РЕТ салынады, кейін тек жасырылады/көрсетіледі немесе мәтіні жаңартылады —
   // сонда суреттер қайта жүктелмейді, жыпылықтау болмайды
+  // Іздеу: атауы, санаты, түсі, жады, ёмкость (%), жөндеу күйі және баға бойынша (ё=е, бос орындарсыз да табады)
+  function normSearch(t) { return String(t || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim(); }
+  function hayOf(p) {
+    if (p._hay) return p._hay;
+    var price = p.price ? String(p.price) + " " + money(p.price) + " " + Math.round(p.price / 1000) + "к" : "";
+    p._hay = normSearch([p.name, p.category, p.subtitle.kz, p.subtitle.ru, (p.specs.kz || []).join(" "), (p.specs.ru || []).join(" "), price].join(" "));
+    return p._hay;
+  }
+  function matchesQuery(p, q) {
+    if (!q) return true;
+    var hay = hayOf(p), compactHay = hay.replace(/\s/g, ""), compactQ = q.replace(/\s/g, "");
+    if (compactHay.indexOf(compactQ) >= 0) return true;
+    return q.split(" ").every(function (tok) { return hay.indexOf(tok) >= 0; });
+  }
   var gridBuilt = false;
   function renderGrid() {
     if (!gridBuilt) { grid.innerHTML = PRODUCTS.map(cardHtml).join(""); gridBuilt = true; }
@@ -139,8 +153,7 @@
       var card = grid.querySelector('.card[data-id="' + p.id + '"]');
       if (!card) return;
       var okCat = kindOf(p) === state.kind && (state.category === ALL || p.category === state.category);
-      var hay = (p.name + " " + p.subtitle.kz + " " + p.subtitle.ru + " " + p.category).toLowerCase();
-      var ok = okCat && (!state.query || hay.indexOf(state.query) >= 0);
+      var ok = okCat && matchesQuery(p, state.query);
       card.hidden = !ok;
       if (ok) shown++;
     });
