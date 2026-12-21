@@ -194,7 +194,7 @@ function build_product($in, $old, $COLORS) {
         if ($box) { $specRu[] = 'В упаковке'; $specKz[] = 'Қорапта'; }
         $mem = null; $battery = null; $repaired = false; $gifts = false;
     } elseif (true) {
-    if ($battery !== null) { $specRu[] = 'Ёмкость ' . $battery . '%'; $specKz[] = 'Сыйымдылық ' . $battery . '%'; }
+    if ($battery !== null) { $specRu[] = 'Ёмкость ' . $battery . '%'; $specKz[] = 'Ёмкость ' . $battery . '%'; }
     $specRu[] = $repaired ? 'Ремонтировался' : 'Не ремонтировался';
     $specKz[] = $repaired ? 'Жөнделген' : 'Жөнделмеген';
     if ($box) { $specRu[] = 'С коробкой'; $specKz[] = 'Қорабымен'; }

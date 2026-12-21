@@ -6,7 +6,7 @@ $root = __DIR__;
 $f = is_file($root . '/data/products.json') ? $root . '/data/products.json' : $root . '/seed.json';
 $d = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
 function fix_spec_ru($s) { return preg_replace('/^Батарея\b/u', 'Ёмкость', (string)$s); }
-function fix_spec_kz($s) { return preg_replace('/^Батарея\b/u', 'Сыйымдылық', (string)$s); }
+function fix_spec_kz($s) { return preg_replace('/^Батарея\b/u', 'Ёмкость', (string)$s); }
 $out = [];
 if (is_array($d) && isset($d['products']) && is_array($d['products'])) {
     foreach ($d['products'] as $p) {
