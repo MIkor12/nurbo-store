@@ -13,7 +13,7 @@
       total: "Итого",
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", sold: "Продан", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
-      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", promoT: "Чехол, зарядка, кабель", promoS: "Оригинальные аксессуары", promoGo: "Смотреть →", secPhones: "Телефоны", secAcc: "Аксессуары", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
+      close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", shareAria: "Поделиться", copied: "Ссылка скопирована", promoT: "Чехол, зарядка, кабель", promoS: "Оригинальные аксессуары", promoGo: "Смотреть →", secPhones: "Телефоны", secAcc: "Аксессуары", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
@@ -26,7 +26,7 @@
       total: "Барлығы",
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", sold: "Сатылды", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
-      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", promoT: "Чехол, зарядка, кабель", promoS: "Түпнұсқа аксессуарлар", promoGo: "Көру →", secPhones: "Телефондар", secAcc: "Аксессуарлар", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
+      close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", shareAria: "Бөлісу", copied: "Сілтеме көшірілді", promoT: "Чехол, зарядка, кабель", promoS: "Түпнұсқа аксессуарлар", promoGo: "Көру →", secPhones: "Телефондар", secAcc: "Аксессуарлар", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
   };
@@ -165,13 +165,14 @@
   var W_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>';
   var W_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>';
   var W_SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+  var W_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
   var W_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>';
   function addLabel(qty) { return qty ? T("goCart") : T("add"); }
   function cardHtml(p) {
     var imgs = imagesOf(p);
     var qty = state.cart[p.id] || 0;
     return '<article class="card" data-id="' + esc(p.id) + '">' +
-      '<div class="gallery"><div class="slides">' +
+      '<div class="gallery"><button type="button" class="share" data-share="' + esc(p.id) + '" aria-label="' + esc(T("shareAria")) + '">' + W_SHARE + '</button><div class="slides">' +
       imgs.map(function (src, i) {
         return '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy" data-i="' + i + '">';
       }).join("") +
@@ -193,6 +194,8 @@
   }
 
   grid.addEventListener("click", function (e) {
+    var sh = e.target.closest("[data-share]");
+    if (sh) { shareProduct(byId(sh.dataset.share)); return; }
     var add = e.target.closest("[data-add]");
     if (add) {
       // тауар себетте болса — себетке өтеміз, болмаса — салады
@@ -205,6 +208,51 @@
       openLightbox(imagesOf(p).map(bigSrc), +img.dataset.i);
     }
   });
+  // ---------- Бөлісу ----------
+  var toastEl = null, toastTimer;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2000);
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta);
+        ok ? res() : rej();
+      } catch (e) { rej(e); }
+    });
+  }
+  function shareProduct(p) {
+    if (!p) return;
+    var url = location.origin + location.pathname + "#" + p.id;
+    var sub = L(p.subtitle);
+    var text = p.name + (sub ? ", " + sub : "") + " — " + (p.price ? money(p.price) : T("askShort"));
+    if (navigator.share) {
+      navigator.share({ title: p.name, text: text, url: url }).catch(function () {});
+    } else {
+      copyText(text + "\n" + url).then(function () { toast(T("copied")); }).catch(function () { window.prompt("", url); });
+    }
+  }
+  // Сілтеме арқылы нақты карточкаға өту: nurbo.store/#id
+  function openFromHash() {
+    var id = decodeURIComponent((location.hash || "").slice(1));
+    var p = id && byId(id);
+    if (!p) return;
+    state.kind = kindOf(p); state.category = ALL; state.query = ""; searchEl.value = "";
+    var bs = segEl.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].dataset.kind === state.kind);
+    renderChips(); renderGrid();
+    var card = grid.querySelector('.card[data-id="' + p.id + '"]');
+    if (!card) return;
+    card.scrollIntoView({ block: "start" });
+    card.classList.add("flash");
+    setTimeout(function () { card.classList.remove("flash"); }, 2200);
+  }
+  window.addEventListener("hashchange", openFromHash);
+
   // Нүктелерді жаңарту (свайп кезінде)
   grid.addEventListener("scroll", function (e) {
     var s = e.target;
@@ -479,6 +527,7 @@
   };
 
   render();
+  openFromHash();
 
   // Тауарларды серверден (админ панелінен) жүктеу; болмаса products.js ішіндегі сақтық тізім қалады
   (function loadRemote() {
@@ -496,6 +545,7 @@
         d.products.forEach(function (p) { PRODUCTS.push(p); });
         gridBuilt = false;
         render();
+        openFromHash();
       })
       .catch(function () {});
   })();
