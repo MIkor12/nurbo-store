@@ -626,10 +626,24 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     return { id: "", kind: "phone", compat: "", original: false, category: "iPhone", name: "", mem: "", colorKey: "black", colorRu: "", colorKz: "", battery: "", repaired: false, box: false,
       gifts: true, giftKz: "Сыйлыққа: стекло, чехол, iCloud", giftRu: "В подарок: стекло, чехол, iCloud", price: "", images: [], sold: false, hidden: false };
   }
+  var BRANDS = ["iPhone", "Samsung", "Redmi", "Poco", "Oppo", "Xiaomi"];
+  var MODELS = {
+    iPhone: ["iPhone X", "iPhone XR", "iPhone XS", "iPhone XS Max", "iPhone 11", "iPhone 11 Pro", "iPhone 11 Pro Max", "iPhone 12 mini", "iPhone 12", "iPhone 12 Pro", "iPhone 12 Pro Max",
+      "iPhone 13 mini", "iPhone 13", "iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone 14", "iPhone 14 Plus", "iPhone 14 Pro", "iPhone 14 Pro Max", "iPhone 15", "iPhone 15 Plus", "iPhone 15 Pro", "iPhone 15 Pro Max",
+      "iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 17", "iPhone 17 Air", "iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone 18", "iPhone 18 Pro", "iPhone 18 Pro Max"]
+  };
+  function modelsFor(brand) { return MODELS[brand] || []; }
+  function modelOptsHtml(brand, name) {
+    var list = modelsFor(brand), low = String(name || "").toLowerCase(), cur = "";
+    list.forEach(function (m) { if (m.toLowerCase() === low) cur = m; });
+    var other = !!name && !cur;
+    return '<option value="">— Выберите модель —</option>' + list.map(function (m) { return '<option' + (m === cur ? " selected" : "") + ">" + esc(m) + "</option>"; }).join("") +
+      '<option value="__other"' + (other || (!list.length) ? " selected" : "") + ">Другая модель…</option>";
+  }
   function cats() {
-    var c = S.editing && S.editing.kind === "accessory" ? ["Чехлы", "Зарядки", "Кабели", "Наушники"] : ["iPhone", "Samsung", "Xiaomi", "Другое"];
-    S.products.forEach(function (p) { if ((p.kind === "accessory") === (S.editing && S.editing.kind === "accessory") && c.indexOf(p.category) < 0) c.push(p.category); });
-    if (S.editing && S.editing.category && c.indexOf(S.editing.category) < 0) c.push(S.editing.category);
+    var c = ["Чехлы", "Зарядки", "Кабели", "Наушники"];
+    S.products.forEach(function (p) { if (p.kind === "accessory" && c.indexOf(p.category) < 0) c.push(p.category); });
+    if (S.editing && S.editing.kind === "accessory" && S.editing.category && c.indexOf(S.editing.category) < 0) c.push(S.editing.category);
     return c;
   }
   function viewForm() {
@@ -642,15 +656,23 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     if (p.mem && memList.indexOf(+p.mem) < 0) { memList.push(+p.mem); memList.sort(function (a, b) { return a - b; }); }
     var memOpts = '<option value="">—</option>' + memList.map(function (m) { return '<option value="' + m + '"' + (+p.mem === m ? " selected" : "") + ">" + (m >= 1024 && m % 1024 === 0 ? (m / 1024) + " ТБ" : m + " ГБ") + "</option>"; }).join("");
     var catOpts = cats().map(function (c) { return '<option' + (p.category === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + '<option value="__new">Новая категория…</option>';
+    var brandList = BRANDS.slice();
+    if (p.kind !== "accessory" && p.category && brandList.indexOf(p.category) < 0) brandList.push(p.category);
+    var brandCur = p.kind === "accessory" ? "iPhone" : (p.category || "iPhone");
+    var brandOpts = brandList.map(function (b) { return '<option' + (brandCur === b ? " selected" : "") + ">" + esc(b) + "</option>"; }).join("");
+    var modelOther = p.kind !== "accessory" && p.name && !modelsFor(brandCur).some(function (m) { return m.toLowerCase() === String(p.name).toLowerCase(); });
     app.innerHTML = '<div class="bar"><h1>' + (isNew ? (p.kind === "accessory" ? "Новый аксессуар" : "Новый телефон") : "Изменить") + '</h1><button class="btn sec sm" id="back">← Назад</button></div>' + flashHtml() +
       (isNew ? '<div class="kindsw"><button class="btn' + (p.kind === "accessory" ? " sec" : "") + '" data-k="phone">Телефон</button><button class="btn' + (p.kind === "accessory" ? "" : " sec") + '" data-k="accessory">Аксессуар</button></div>' : "") +
       '<div class="card' + (p.kind === "accessory" ? " acc" : "") + '">' +
-      '<label class="f"><span>Название</span><input type="text" id="name" maxlength="60" placeholder="' + (p.kind === "accessory" ? "Чехол Silicone" : "iPhone 13 Pro") + '" value="' + esc(p.name) + '"></label>' +
+      '<label class="f po"><span>Марка</span><select id="brand">' + brandOpts + '</select></label>' +
+      '<label class="f po"><span>Название (модель)</span><select id="model">' + modelOptsHtml(brandCur, p.name) + '</select></label>' +
+      '<label class="f po" id="modelOtherBox" style="display:' + (modelOther || !modelsFor(brandCur).length ? "block" : "none") + '"><span>Название модели (вручную)</span><input type="text" id="modelOther" maxlength="60" value="' + esc(modelOther ? p.name : "") + '"></label>' +
+      '<label class="f ao"><span>Название</span><input type="text" id="name" maxlength="60" placeholder="Чехол Silicone" value="' + esc(p.kind === "accessory" ? p.name : "") + '"></label>' +
       '<label class="f ao"><span>Для какого телефона / модель (например: iPhone 14, Type-C 20W)</span><input type="text" id="compat" maxlength="80" value="' + esc(p.compat) + '"></label>' +
       '<label class="chk ao"><input type="checkbox" id="orig"' + (p.original ? " checked" : "") + '> Оригинал</label>' +
-      '<div class="two"><label class="f"><span>Категория</span><select id="cat">' + catOpts + '</select></label>' +
-      '<label class="f po"><span>Память</span><select id="mem">' + memOpts + '</select></label></div>' +
-      '<input type="text" id="catnew" placeholder="Название новой категории" style="display:none;margin:-4px 0 12px">' +
+      '<label class="f ao"><span>Категория</span><select id="cat">' + catOpts + '</select></label>' +
+      '<input class="ao" type="text" id="catnew" placeholder="Название новой категории" style="display:none;margin:-4px 0 12px">' +
+      '<label class="f po"><span>Память</span><select id="mem">' + memOpts + '</select></label>' +
       '<label class="f"><span>Цвет</span><select id="color">' + colorOpts + '</select></label>' +
       '<div class="two" id="colorOther" style="display:' + (p.colorKey === "other" ? "grid" : "none") + '">' +
       '<label class="f"><span>Цвет (по-русски)</span><input type="text" id="cru" value="' + esc(p.colorRu) + '"></label>' +
@@ -660,8 +682,6 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       '<label class="f po"><span>Ремонт</span><select id="rep">' + [["no", "Не ремонтировался"], ["yes", "Ремонтировался"], ["none", "Не указывать"]].map(function (o) { return '<option value="' + o[0] + '"' + (repairVal === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></label>' +
       '<label class="chk"><input type="checkbox" id="box"' + (p.box ? " checked" : "") + '> ' + (p.kind === "accessory" ? "В упаковке" : "С коробкой") + '</label>' +
       '<label class="chk po"><input type="checkbox" id="gifts"' + (p.gifts ? " checked" : "") + '> Показывать строку «В подарок»</label>' +
-      '<div class="po" id="giftBox" style="display:' + (p.gifts ? "block" : "none") + '"><label class="f"><span>Строка подарка (по-казахски)</span><input type="text" id="gkz" value="' + esc(p.giftKz) + '"></label>' +
-      '<label class="f"><span>Строка подарка (по-русски)</span><input type="text" id="gru" value="' + esc(p.giftRu) + '"></label></div>' +
       '<label class="chk"><input type="checkbox" id="hid"' + (p.hidden ? " checked" : "") + '> Скрыть на сайте</label>' +
       '</div>' +
       '<div class="card"><div class="t" style="margin-bottom:8px">Фото <span class="s">(первое — главное)</span></div><div class="photos" id="photos"></div>' +
@@ -687,7 +707,13 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
     };
     $("cat").onchange = function () { $("catnew").style.display = this.value === "__new" ? "block" : "none"; };
     $("color").onchange = function () { $("colorOther").style.display = this.value === "other" ? "grid" : "none"; };
-    $("gifts").onchange = function () { $("giftBox").style.display = this.checked ? "block" : "none"; };
+    function refillModels() {
+      var b = $("brand").value, list = modelsFor(b);
+      $("model").innerHTML = modelOptsHtml(b, "");
+      $("modelOtherBox").style.display = list.length ? "none" : "block";
+    }
+    $("brand").onchange = refillModels;
+    $("model").onchange = function () { $("modelOtherBox").style.display = this.value === "__other" ? "block" : "none"; };
     $("back").onclick = function () { S.editing = null; loadList(); };
     $("pick").onclick = function () { $("file").click(); };
     $("file").onchange = function () {
@@ -709,16 +735,18 @@ input[type=text],input[type=number],input[type=password],select,textarea{width:1
       })();
     };
     function collect() {
-      var cat = $("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value;
-      return { id: p.id, kind: p.kind, compat: $("compat").value, original: $("orig").checked, name: $("name").value, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
+      var acc = p.kind === "accessory";
+      var cat = acc ? ($("cat").value === "__new" ? $("catnew").value.trim() : $("cat").value) : $("brand").value;
+      var nm = acc ? $("name").value : ($("model").value === "__other" ? $("modelOther").value : $("model").value);
+      return { id: p.id, kind: p.kind, compat: $("compat").value, original: $("orig").checked, name: nm, category: cat, mem: $("mem").value, colorKey: $("color").value, colorRu: $("cru").value, colorKz: $("ckz").value,
         battery: $("bat").value, price: $("price").value, repair: $("rep").value, box: $("box").checked, gifts: $("gifts").checked,
-        giftKz: $("gkz").value, giftRu: $("gru").value, sold: !!p.sold, hidden: $("hid").checked, images: p.images };
+        giftKz: p.giftKz || "Сыйлыққа: стекло, чехол, iCloud", giftRu: p.giftRu || "В подарок: стекло, чехол, iCloud", sold: !!p.sold, hidden: $("hid").checked, images: p.images };
     }
     var ks = document.querySelector(".kindsw");
     if (ks) ks.onclick = function (e) {
       var b = e.target.closest("button"); if (!b || b.dataset.k === p.kind) return;
       var cur = collect(); cur.kind = b.dataset.k;
-      cur.category = cur.kind === "accessory" ? "Чехлы" : "iPhone";
+      cur.category = cur.kind === "accessory" ? "Чехлы" : "iPhone"; cur.name = "";
       S.editing = cur; viewForm();
     };
     $("save").onclick = function () {
