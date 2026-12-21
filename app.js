@@ -4,9 +4,9 @@
   // ---------- Тілдер / Языки ----------
   var I18N = {
     ru: {
-      title: "NURBOMOBLIE (nurbo.store) — купить iPhone и Samsung | телефоны",
-      desc: "NURBOMOBLIE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.",
-      h1: "NURBOMOBLIE — телефоны iPhone и Samsung",
+      title: "NURBMOBILE (nurbo.store) — купить iPhone и Samsung | телефоны",
+      desc: "NURBMOBILE (nurbo store): телефоны iPhone и Samsung с фото, ценой и состоянием. Закажите в корзине и оформите заказ через WhatsApp.",
+      h1: "NURBMOBILE — телефоны iPhone и Samsung",
       search: "iPhone 15, AirPods...", searchAria: "Поиск",
       all: "Все", cart: "Корзина", cartTitle: "Корзина", openCart: "Открыть корзину",
       nothing: "Ничего не найдено", cartEmpty: "Корзина пуста",
@@ -14,12 +14,12 @@
       send: "Отправить заказ в WhatsApp",
       add: "В корзину", goCart: "Перейти в корзину", ask: "Цену уточняйте", askShort: "цену уточнить",
       close: "Закрыть", prev: "Назад", next: "Вперёд",
-      greet: "Здравствуйте! Заказ с сайта NURBOMOBLIE.", nameLbl: "Имя"
+      greet: "Здравствуйте! Заказ с сайта NURBMOBILE.", nameLbl: "Имя"
     },
     kz: {
-      title: "NURBOMOBLIE (nurbo.store) — iPhone, Samsung телефондарын сатып алу",
-      desc: "NURBOMOBLIE (nurbo store): iPhone және Samsung телефондары — фото, баға, күйі. Себетке салып, тапсырысты WhatsApp арқылы беріңіз.",
-      h1: "NURBOMOBLIE — iPhone және Samsung телефондары",
+      title: "NURBMOBILE (nurbo.store) — iPhone, Samsung телефондарын сатып алу",
+      desc: "NURBMOBILE (nurbo store): iPhone және Samsung телефондары — фото, баға, күйі. Себетке салып, тапсырысты WhatsApp арқылы беріңіз.",
+      h1: "NURBMOBILE — iPhone және Samsung телефондары",
       search: "iPhone 15, AirPods...", searchAria: "Іздеу",
       all: "Барлығы", cart: "Себет", cartTitle: "Себет", openCart: "Себетті ашу",
       nothing: "Ештеңе табылмады", cartEmpty: "Себет бос",
@@ -27,7 +27,7 @@
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Себетке салу", goCart: "Себетке өту", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
       close: "Жабу", prev: "Алдыңғы", next: "Келесі",
-      greet: "Сәлеметсіз бе! NURBOMOBLIE сайтынан тапсырыс.", nameLbl: "Аты"
+      greet: "Сәлеметсіз бе! NURBMOBILE сайтынан тапсырыс.", nameLbl: "Аты"
     }
   };
   var lang = "ru"; // клиенттер кіргенде әдепкі тіл — орысша
