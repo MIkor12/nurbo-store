@@ -145,18 +145,44 @@
     if (compactHay.indexOf(compactQ) >= 0) return true;
     return q.split(" ").every(function (tok) { return hay.indexOf(tok) >= 0; });
   }
+  // Баға ауқымы: "300 мың / 300к / 300 тыс / 300000" -> 300 000–399 999 ₸, сонымен қатар алдыңғы 250 000–299 999 ₸
+  function parseMoneyQuery(q) {
+    var m = /^(\d{1,4})\s*(мың|мын|тыс|тысяч|тысячи|т|к|k)\.?$/.exec(q);
+    var base = null;
+    if (m) base = parseInt(m[1], 10) * 1000;
+    else {
+      var c = q.replace(/\s/g, "");
+      if (/^\d{5,7}$/.test(c) && parseInt(c, 10) % 100000 === 0) base = parseInt(c, 10);
+    }
+    if (!base) return null;
+    return { lo: base, hi: base + 99999, backLo: Math.max(0, base - 50000) };
+  }
   var gridBuilt = false;
   function renderGrid() {
     if (!gridBuilt) { grid.innerHTML = PRODUCTS.map(cardHtml).join(""); gridBuilt = true; }
-    var shown = 0;
+    var shown = 0, mq = parseMoneyQuery(state.query), ranked = [];
     PRODUCTS.forEach(function (p) {
       var card = grid.querySelector('.card[data-id="' + p.id + '"]');
       if (!card) return;
       var okCat = kindOf(p) === state.kind && (state.category === ALL || p.category === state.category);
-      var ok = okCat && matchesQuery(p, state.query);
+      var ok;
+      if (mq) {
+        // алдымен 300–399 мың (арзаннан қымбатқа), содан кейін 250–299 мың (300-ге жақыны бірінші)
+        var pr = p.price || 0;
+        var key = null;
+        if (pr >= mq.lo && pr <= mq.hi) key = pr - mq.lo;
+        else if (pr >= mq.backLo && pr < mq.lo) key = 1e9 + (mq.lo - pr);
+        ok = okCat && key !== null;
+        if (ok) ranked.push({ card: card, key: key });
+      } else {
+        ok = okCat && matchesQuery(p, state.query);
+        card.style.order = "";
+      }
       card.hidden = !ok;
       if (ok) shown++;
     });
+    ranked.sort(function (a, b) { return a.key - b.key; });
+    ranked.forEach(function (r, i) { r.card.style.order = String(i); });
     emptyEl.hidden = shown > 0;
     var hasAcc = PRODUCTS.some(function (p) { return kindOf(p) === "acc"; });
     segEl.hidden = !hasAcc;

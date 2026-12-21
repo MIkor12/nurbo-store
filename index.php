@@ -44,7 +44,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=38">
+  <link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
   <header class="topbar">
@@ -128,9 +128,9 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   </div>
 
   <!-- Сайтты жаңартқанда осы нөмірді (v) 1-ге үлкейтіңіз: браузер жаңа файлдарды алады -->
-  <script>window.SITE_V = "38";</script>
+  <script>window.SITE_V = "39";</script>
   <script>window.__PRODUCTS = <?php echo nm_json_inline($NM_PRODUCTS); ?>;</script>
-  <script src="products.js?v=38"></script>
-  <script src="app.js?v=38"></script>
+  <script src="products.js?v=39"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>
