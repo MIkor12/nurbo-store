@@ -44,6 +44,8 @@ function nm_jsonld($products) {
     $items = [];
     $pos = 0;
     foreach ($products as $p) {
+        // Google фотосыз Product-ты қате деп санайды: фотосы жоқ тауарды құрылымдалған деректерге қоспаймыз
+        if (empty($p['images'])) { continue; }
         $pos++;
         $name = $p['name'] . ($p['subtitle']['ru'] !== '' ? ' ' . $p['subtitle']['ru'] : '');
         $descParts = $p['specs']['ru'];
