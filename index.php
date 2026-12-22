@@ -47,7 +47,7 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
   <header class="topbar">
@@ -130,10 +130,24 @@ $NM_PRODUCTS = nm_public_products(__DIR__);
     </div>
   </div>
 
+  <!-- TikTok ішінде WhatsApp ашылмаса -->
+  <div class="tt-modal" id="ttModal" role="dialog" aria-modal="true" aria-labelledby="ttTitle" hidden>
+    <div class="tt-box">
+      <div class="tt-head">
+        <h2 id="ttTitle" data-i18n="ttTitle">Заказ почти готов</h2>
+        <button class="icon-btn light" id="ttClose" type="button" data-i18n-aria="close">×</button>
+      </div>
+      <p data-i18n="ttText"></p>
+      <button class="tt-btn" id="ttLink" type="button" data-i18n="ttLink">Скопировать ссылку на заказ</button>
+      <button class="tt-btn sec" id="ttOrder" type="button" data-i18n="ttOrder">Скопировать текст заказа</button>
+      <p class="tt-phone">WhatsApp: <b id="ttPhone">+7 700 729 05 05</b></p>
+    </div>
+  </div>
+
   <!-- Сайтты жаңартқанда осы нөмірді (v) 1-ге үлкейтіңіз: браузер жаңа файлдарды алады -->
-  <script>window.SITE_V = "43";</script>
+  <script>window.SITE_V = "44";</script>
   <script>window.__PRODUCTS = <?php echo nm_json_inline($NM_PRODUCTS); ?>;</script>
-  <script src="products.js?v=43"></script>
-  <script src="app.js?v=43"></script>
+  <script src="products.js?v=44"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>

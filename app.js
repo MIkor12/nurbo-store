@@ -14,6 +14,8 @@
       send: "Отправить заказ в WhatsApp",
       add: "Выбрать", sold: "Продан", goCart: "Оформить заказ", ask: "Цену уточняйте", askShort: "цену уточнить",
       close: "Закрыть", heroTitle: "Проверенные телефоны", heroLead: "Телефоны проходят серьёзную проверку до того, как попасть к клиенту. Только качественные и самые выгодные модели.", pVer: "Проверка перед выдачей", pWar: "Гарантия", pClean: "1 год бесплатной чистки", rights: "Все права защищены", shareAria: "Поделиться", copied: "Ссылка скопирована", promoT: "Чехол, зарядка, кабель", promoS: "Оригинальные аксессуары", promoGo: "Смотреть →", secPhones: "Телефоны", secAcc: "Аксессуары", pTrade: "Trade-in: принимаем старый телефон в зачёт", tradeNote: "Нужен trade-in? Напишите в WhatsApp модель вашего старого телефона — оценим.", pGifts: "Стекло, чехол, iCloud и перенос данных — бесплатно", langAria: "Язык: русский / казахский", themeAria: "Сменить тему: день / ночь", prev: "Назад", next: "Вперёд",
+      ttTitle: "Заказ почти готов", ttText: "TikTok не открывает WhatsApp. Нажмите ⋯ вверху справа и выберите «Открыть в браузере». Корзина сохранится.",
+      ttLink: "Скопировать ссылку на заказ", ttOrder: "Скопировать текст заказа", copiedOrder: "Текст заказа скопирован", copyFail: "Не удалось скопировать",
       greet: "Здравствуйте! Заказ с сайта NURBOMOBILE."
     },
     kz: {
@@ -27,6 +29,8 @@
       send: "WhatsApp-қа тапсырыс жіберу",
       add: "Таңдау", sold: "Сатылды", goCart: "Тапсырыс беру", ask: "Бағасын сұраңыз", askShort: "баға сұралады",
       close: "Жабу", heroTitle: "Тексерістен өткен телефондар", heroLead: "Тұтынушыларымызға берілмей жатып мықты тексерістен өткен жоғары сападағы ең қолайлы телефондар.", pVer: "Берер алдында тексеріледі", pWar: "Кепілдік", pClean: "1 жыл тегін тазалау", rights: "Барлық құқықтар қорғалған", shareAria: "Бөлісу", copied: "Сілтеме көшірілді", promoT: "Чехол, зарядка, кабель", promoS: "Түпнұсқа аксессуарлар", promoGo: "Көру →", secPhones: "Телефондар", secAcc: "Аксессуарлар", pTrade: "Trade-in: ескі телефонды айырбастауға аламыз", tradeNote: "Trade-in керек пе? WhatsApp-қа ескі телефоныңыздың үлгісін жазыңыз — бағалаймыз.", pGifts: "Стекло, чехол, iCloud, деректерді көшіру тегін", langAria: "Тіл: орысша / қазақша", themeAria: "Тақырыпты ауыстыру: күн / түн", prev: "Алдыңғы", next: "Келесі",
+      ttTitle: "Тапсырыс дайын болуға жақын", ttText: "TikTok WhatsApp-ты ашпайды. Жоғарғы оң жақтағы ⋯ белгісін басып, «Браузерде ашу» («Открыть в браузере») дегенді таңдаңыз. Таңдаған тауарыңыз сақталады.",
+      ttLink: "Тапсырыс сілтемесін көшіру", ttOrder: "Тапсырыс мәтінін көшіру", copiedOrder: "Тапсырыс мәтіні көшірілді", copyFail: "Көшіру мүмкін болмады",
       greet: "Сәлеметсіз бе! NURBOMOBILE сайтынан тапсырыс."
     }
   };
@@ -38,6 +42,7 @@
     return (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] || v.ru || v.kz) : v;
   }
 
+  var IN_TIKTOK = /BytedanceWebview|musical_ly|trill|ultralite|TikTok/i.test(navigator.userAgent);
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("grid"), chipsEl = $("chips"), searchEl = $("search"), emptyEl = $("empty");
   var ALL = "__all";
@@ -255,15 +260,22 @@
     toastEl.textContent = msg; toastEl.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2000);
   }
-  function copyText(t) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+  function copyOld(t) {
     return new Promise(function (res, rej) {
-      try {
-        var ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
-        document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta);
-        ok ? res() : rej();
-      } catch (e) { rej(e); }
+      var ta = document.createElement("textarea"), ok = false;
+      ta.value = t; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      document.body.appendChild(ta);
+      try { ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) res(); else rej(new Error("copy"));
     });
+  }
+  // clipboard API жоқ болса немесе рұқсат бермесе — ескі тәсіл
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { return navigator.clipboard.writeText(t).catch(function () { return copyOld(t); }); } catch (e) {}
+    }
+    return copyOld(t);
   }
   function shareProduct(p) {
     if (!p) return;
@@ -472,6 +484,7 @@
     var q = (state.cart[id] || 0) + d;
     if (q <= 0) delete state.cart[id]; else state.cart[id] = q;
     save(); updateUi();
+    if (IN_TIKTOK && /[?&]cart=/.test(location.search)) setCartInUrl(cartParam());
   }
   function cartEntries() {
     return Object.keys(state.cart).map(function (id) { return { p: byId(id), q: state.cart[id] }; })
@@ -534,20 +547,86 @@
   };
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (!lb.hidden) closeLb(); else if (!sheet.hidden) $("cartClose").onclick();
+    if (!ttModal.hidden) closeTt(); else if (!lb.hidden) closeLb(); else if (!sheet.hidden) $("cartClose").onclick();
   });
 
   // ---------- WhatsApp ----------
-  $("waSend").onclick = function () {
+  function orderText() {
     var entries = cartEntries(), total = 0;
     var lines = entries.map(function (x, i) {
       total += (x.p.price || 0) * x.q;
       return (i + 1) + ". " + x.p.name + " (" + L(x.p.subtitle) + ") × " + x.q + " — " + (x.p.price ? money(x.p.price * x.q) : T("askShort"));
     });
-    var msg = T("greet") + "\n\n" + lines.join("\n") +
+    return T("greet") + "\n\n" + lines.join("\n") +
       "\n\n" + T("total") + ": " + money(total);
-    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  }
+  $("waSend").onclick = function () {
+    if (IN_TIKTOK) { leaveTikTok(); return; }
+    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(orderText()), "_blank", "noopener");
   };
+
+  // ---------- TikTok ішкі браузері wa.me сілтемесін бұғаттайды ----------
+  // Себет URL-ге жазылады (?cart=id:саны,id:саны) да, сайт сыртқы браузерде ашылады
+  function cartParam() {
+    return cartEntries().map(function (x) { return encodeURIComponent(x.p.id) + ":" + x.q; }).join(",");
+  }
+  function setCartInUrl(val) {
+    var rest = location.search.slice(1).split("&").filter(function (s) { return s && s.split("=")[0] !== "cart"; });
+    if (val) rest.push("cart=" + val);
+    try { history.replaceState(null, "", location.pathname + (rest.length ? "?" + rest.join("&") : "") + location.hash); } catch (e) {}
+  }
+  function orderPath() { return location.host + "/?cart=" + cartParam(); }
+
+  var ttModal = $("ttModal"), stopWait = null;
+  $("ttPhone").textContent = "+" + WA_NUMBER.replace(/^(\d)(\d{3})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5");
+  function closeTt() { ttModal.hidden = true; }
+  $("ttClose").onclick = closeTt;
+  ttModal.addEventListener("click", function (e) { if (e.target === ttModal) closeTt(); });
+  function copyBtn(id, getText, okKey) {
+    $(id).onclick = function () {
+      copyText(getText()).then(function () { toast(T(okKey)); }, function () { toast(T("copyFail")); });
+    };
+  }
+  copyBtn("ttLink", function () { return "https://" + orderPath(); }, "copied");
+  copyBtn("ttOrder", orderText, "copiedOrder");
+
+  function leaveTikTok() {
+    if (stopWait) stopWait();
+    setCartInUrl(cartParam());
+    var ua = navigator.userAgent, target = "";
+    if (/Android/i.test(ua)) target = "intent://" + orderPath() + "#Intent;scheme=https;action=android.intent.action.VIEW;end";
+    else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) target = "x-safari-https://" + orderPath();
+    if (!target) { ttModal.hidden = false; return; }
+    // 1,5 секундта бет жасырылмаса — сыртқы браузер ашылмады, нұсқау көрсетеміз
+    var timer = setTimeout(function () { stopWait(); ttModal.hidden = false; }, 1500);
+    function onVis() { if (document.hidden) stopWait(); }
+    stopWait = function () {
+      clearTimeout(timer); stopWait = null;
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", stop);
+    };
+    function stop() { if (stopWait) stopWait(); }
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", stop);
+    try { location.href = target; } catch (e) {}
+  }
+
+  // ?cart= сілтемесімен кіру: тек бар тауарлар алынады, баға әрқашан каталогтан
+  function openFromCart() {
+    var m = /[?&]cart=([^&]*)/.exec(location.search);
+    if (!m) return;
+    var raw = "", next = {};
+    try { raw = decodeURIComponent(m[1]); } catch (e) {}
+    raw.split(",").forEach(function (s) {
+      var a = /^(.+):(\d{1,2})$/.exec(s), p = a && byId(a[1]);
+      if (p && !p.sold && +a[2] > 0) next[p.id] = +a[2];
+    });
+    if (Object.keys(next).length) {
+      state.cart = next; save(); updateUi();
+      $("cartOpen").onclick();
+    }
+    if (!IN_TIKTOK) setCartInUrl("");
+  }
 
   // ---------- Тіл ауыстырғыш RU ⇄ KZ ----------
   function render() { applyStatic(); renderChips(); renderGrid(); refreshCardTexts(); updateUi(); }
@@ -585,6 +664,7 @@
 
   render();
   openFromHash();
+  if (inlineLoaded || !window.fetch) openFromCart();
 
   // Тауарларды серверден (админ панелінен) жүктеу; болмаса products.js ішіндегі сақтық тізім қалады
   (function loadRemote() {
@@ -596,14 +676,15 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         clearTimeout(timer);
-        if (done || !d || !Array.isArray(d.products)) return;
+        if (done || !d || !Array.isArray(d.products)) { openFromCart(); return; }
         done = true;
         PRODUCTS.length = 0;
         d.products.forEach(function (p) { PRODUCTS.push(p); });
         gridBuilt = false;
         render();
         openFromHash();
+        openFromCart();
       })
-      .catch(function () {});
+      .catch(function () { if (!done) openFromCart(); });
   })();
 })();
